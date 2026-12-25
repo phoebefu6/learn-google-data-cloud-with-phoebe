@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. Write one Iceberg table with Spark, read it from BigQuery without a copy, and find out when a job still needs Spark.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="One table, two engines - learn google data cloud with phoebe">
+<meta property="og:description" content="Session 3 of 6. Write one Iceberg table with Spark, read it from BigQuery without a copy, and find out when a job still needs Spark.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/courses/03-one-table-two-engines.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 3 · One table, two engines - learn google data cloud with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-data-cloud-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Data Cloud for Agents · Session 3 of 6</div>
+    <h1>One table, <span class="accent">two engines</span></h1>
+    <p class="sub">Write a table once with Spark, read it from BigQuery without a copy, and decide which engine each job really needs.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Builders who finished session 2</span>
+      <span class="chip audience">Needs the project from session 1</span>
+      <span class="chip time">45 min, plus some waiting</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Tables, readers and engines</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: two engines</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong>, our constructed example, has a nightly report that is fast, cheap and proven. But its data is a folder of files, and only people who know Spark can use it.</p>
+    <p>The sales team works in SQL. So every Monday somebody copies the orders into a second system. One Monday the copy ran while Spark was still writing. Half of the months were missing, no error appeared, and sales reported the worst quarter in ten years.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> One table that Spark writes and BigQuery reads, the same report from both engines, and a way to see the table as it was before a change.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers open table formats</span><h2>A table is a list of files</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A folder of Parquet files is not a table. Nothing says which files belong together, or whether somebody is still writing. <strong>Apache Iceberg</strong> adds exactly that.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How an Iceberg table works. Spark and BigQuery both ask the catalog for the table order_lines. The catalog points to the current list of files, list 2. List 2 names files A, B, C and the new file D. List 1, from before the late orders, names files A, B and C, and is still there for time travel. The data files are shared, not copied.">
+<defs><filter id="g3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g3aH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g3aS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g3aG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g3aSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="80" width="130" height="60" rx="10" fill="#F0EFFE"/><rect x="30" y="230" width="130" height="60" rx="10" fill="#F0EFFE"/><rect x="230" y="140" width="140" height="90" rx="10" fill="#E3B9D3"/><rect x="440" y="60" width="150" height="70" rx="10" fill="#FFFFFF"/><rect x="440" y="230" width="150" height="70" rx="10" fill="#FBEFF6"/><rect x="690" y="52" width="130" height="34" rx="10" fill="#FFFFFF"/><rect x="690" y="98" width="130" height="34" rx="10" fill="#FFFFFF"/><rect x="690" y="144" width="130" height="34" rx="10" fill="#FFFFFF"/><rect x="690" y="262" width="130" height="34" rx="10" fill="#FBEFF6"/><path d="M164 115 L224 165" marker-end="url(#g3aAr)"/><path d="M164 255 L224 210" marker-end="url(#g3aAr)"/><path d="M374 200 L434 248" marker-end="url(#g3aAr)"/><path d="M374 170 L434 110" stroke-dasharray="6 7"/><path d="M594 82 L684 69" marker-end="url(#g3aAr)"/><path d="M594 95 L684 112" marker-end="url(#g3aAr)"/><path d="M594 108 L684 156" marker-end="url(#g3aAr)"/><path d="M594 238 L684 76" marker-end="url(#g3aAr)"/><path d="M594 246 L684 122" marker-end="url(#g3aAr)"/><path d="M594 256 L684 166" marker-end="url(#g3aAr)"/><path d="M594 268 L684 279" marker-end="url(#g3aAr)"/></g><text class="g3aH" x="30" y="34">ENGINES</text><text class="g3aH" x="230" y="34">CATALOG</text><text class="g3aH" x="440" y="34">LISTS OF FILES</text><text class="g3aH" x="690" y="34">FILES</text><text class="g3aH" x="95" y="115" text-anchor="middle">Spark</text><text class="g3aH" x="95" y="265" text-anchor="middle">BigQuery</text><text class="g3aH" x="300" y="180" text-anchor="middle">order_lines</text><text class="g3aH" x="300" y="202" text-anchor="middle">use list 2</text><text class="g3aH" x="515" y="90" text-anchor="middle">List 1</text><text class="g3aS" x="515" y="112" text-anchor="middle">before</text><text class="g3aH" x="515" y="260" text-anchor="middle">List 2</text><text class="g3aS" x="515" y="282" text-anchor="middle">now</text><text class="g3aS" x="755" y="74" text-anchor="middle">file A</text><text class="g3aS" x="755" y="120" text-anchor="middle">file B</text><text class="g3aS" x="755" y="166" text-anchor="middle">file C</text><text class="g3aS" x="755" y="284" text-anchor="middle">file D, late</text><text class="g3aG" x="515" y="156" text-anchor="middle">still there, for time travel</text><text class="g3aG" x="515" y="326" text-anchor="middle">one small change moves everybody</text></svg><figcaption>🔍 Click to zoom - a table is a list of files, plus one pointer</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>One pointer, and everybody agrees<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p>Iceberg keeps a list of the files that make up the table. Each change writes new files and a new list, and then moves one pointer. The <strong>catalog</strong> keeps that pointer, so Spark and BigQuery always follow the same list.</p><p>The old list is called a <strong>snapshot</strong>, and it stays for a while. So you can ask for the table as it was yesterday.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What Google calls this, and what it cannot do yet<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Google's name is <strong>Lakehouse</strong>, and the catalog is the <strong>Lakehouse runtime catalog</strong>. Before April 2026 they were called BigLake and BigLake metastore, and the commands still say <code>biglake</code>.</p><p>Two limits matter here. BigQuery can read these tables, but changing them from BigQuery is still a preview, so tonight only Spark writes. And you cannot hide single rows or columns in them. Session 5 deals with private data in another way.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers safe changes</span><h2>What does the reader see?</h2><span class="tag concept">4 min live</span></div>
+    <p class="lede">Somebody opens a report at the very moment when Spark replaces the data. Choose the storage and the moment.</p>
+    <div class="cost" id="whatreaderssee"></div>
+    <div class="callout tip"><p><strong>Try this next.</strong> Let the job stop halfway, for good. Compare the folder with the Iceberg table. Which one would you notice first, and how?</p></div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers the choice of engine</span><h2>When is Spark worth it?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">With one table for both engines, you no longer choose once for everything. You choose for each job.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Choosing an engine by what the job needs. For joins and totals, use SQL in BigQuery: no machines, no start, short, and many people can read it. For real code, use Spark: Python packages, files that are not tables, and old Spark code that you must keep. If you need both, let Spark write and SQL read the same table, with nothing copied.">
+<defs><filter id="g3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g3bH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g3bS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g3bG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g3bSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="300" y="50" width="250" height="60" rx="10" fill="#FBEFF6"/><rect x="30" y="190" width="240" height="130" rx="10" fill="#F0EFFE"/><rect x="305" y="190" width="240" height="130" rx="10" fill="#F0EFFE"/><rect x="580" y="190" width="240" height="130" rx="10" fill="#E3B9D3"/><path d="M340 114 L180 182" marker-end="url(#g3bAr)"/><path d="M425 114 L425 182" marker-end="url(#g3bAr)"/><path d="M510 114 L670 182" marker-end="url(#g3bAr)"/></g><text class="g3bH" x="425" y="85" text-anchor="middle">What does the job need?</text><text class="g3bG" x="200" y="142" text-anchor="middle">joins and totals</text><text class="g3bG" x="492" y="160" text-anchor="middle">both</text><text class="g3bG" x="660" y="142" text-anchor="middle">real code</text><text class="g3bH" x="150" y="222" text-anchor="middle">SQL in BigQuery</text><text class="g3bS" x="150" y="250" text-anchor="middle">no machines, no start</text><text class="g3bS" x="150" y="272" text-anchor="middle">short, and many people</text><text class="g3bS" x="150" y="294" text-anchor="middle">can read it</text><text class="g3bH" x="425" y="222" text-anchor="middle">Spark writes, SQL reads</text><text class="g3bS" x="425" y="250" text-anchor="middle">one table for both,</text><text class="g3bS" x="425" y="272" text-anchor="middle">nothing is copied</text><text class="g3bS" x="425" y="294" text-anchor="middle">that is tonight</text><text class="g3bH" x="700" y="222" text-anchor="middle">Spark</text><text class="g3bH" x="700" y="250" text-anchor="middle">Python packages, files</text><text class="g3bH" x="700" y="272" text-anchor="middle">that are no tables, old</text><text class="g3bH" x="700" y="294" text-anchor="middle">Spark code you must keep</text></svg><figcaption>🔍 Click to zoom - start with SQL, and have a reason for Spark</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Start with SQL, and have a reason for Spark<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Pellworth's report is joins and totals. In SQL it is shorter, there is no machine to wait for, and the sales team can read it. So the honest answer for this job is SQL.</p><p>Spark earns its place when the work is real code: a Python package for each row, files that are no tables, or years of tested Spark code that nobody wants to rewrite. Say the reason out loud. If it is only that the data is big, look again.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>How the two of them charge<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Spark charges for time: how many CPUs, for how long. BigQuery, in its normal pay-as-you-go mode, charges for reading: $6.25 for each TiB, and the first TiB each month is free. A slow Spark job costs more. In BigQuery, a question that reads too much costs more, even if it is quick.</p><p>So the habits differ too. In BigQuery, name only the columns you need and always say which months. A company that reads a lot can also rent a fixed amount of computing power instead.</p></div></details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Write with one engine, read with the other</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">You need the project from sessions 1 and 2, with <code>after.json</code>. Copy one box at a time, in this order. I expect the two Spark runs to cost less than 30 US cents together, and BigQuery and the catalog to stay within their free amounts.</p>
+    <div class="steps"><div class="step"><p><strong>Create the catalog.</strong> Open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a> with your personal account. This script switches on the catalog, gives Spark's identity two more roles, and creates a catalog called <code>pellworth</code> on top of your own bucket.</p><div class="prompt-box good"><span class="label">The catalog script</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/setup3.sh &lt;&lt;'END_OF_FILE'
+#!/bin/bash
+# Adds a catalog to Pellworth's project: the list of tables that every engine reads.
+source ~/pellworth-data/env.sh || exit 1
+LOG=~/pellworth-data/setup3.log; : &gt; "$LOG"
+stop() { echo; echo "STOPPED: $1"; echo "Fix that, then run this script again. Details are in $LOG"; exit 1; }
+try() { # try TIMES COMMAND...: new permissions and products need a moment, so ask again before giving up
+  local n=$1 i; shift
+  for ((i = 1; i &lt;= n; i++)); do "$@" &gt;&gt; "$LOG" 2&gt;&amp;1 &amp;&amp; return 0; [ "$i" -lt "$n" ] &amp;&amp; sleep 10; done
+  return 1
+}
+
+echo "1 of 3  Switch on the catalog"
+try 3 gcloud services enable biglake.googleapis.com --project="$PROJECT_ID" || stop "The catalog product was not switched on"
+
+echo "2 of 3  Let Spark's identity use it"
+for role in roles/biglake.editor roles/serviceusage.serviceUsageConsumer; do
+  try 6 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SPARK_SA" \
+    --role="$role" --condition=None --format=none || stop "Spark's identity did not get $role"
+done
+
+echo "3 of 3  Create the catalog, on top of your own bucket"
+make_catalog() {
+  gcloud biglake iceberg catalogs describe pellworth --project="$PROJECT_ID" \
+    || gcloud biglake iceberg catalogs create pellworth --project="$PROJECT_ID" --catalog-type=biglake \
+         --default-location="gs://$BUCKET/lake" --credential-mode=end-user
+}
+try 6 make_catalog || stop "The catalog was not created"
+echo; echo "READY. The catalog is called pellworth"
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Run on its own</span>bash ~/pellworth-data/setup3.sh</div></div><div class="step"><p><strong>Let Spark write the tables.</strong> Wait for <code>READY</code> first. The script turns the loose files into four tables: orders, customers, parts, and Spark's own monthly report. The orders are stored month by month.</p><div class="prompt-box good"><span class="label">From files to tables</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/to_table.py &lt;&lt;'END_OF_FILE'
+"""Turn Pellworth's loose files into tables that any engine can read. Running it again replaces the rows."""
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+bucket = sys.argv[1]
+spark = SparkSession.builder.appName("to-table").config("spark.sql.session.timeZone", "UTC").getOrCreate()
+spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.sales")
+
+
+def save(name, rows, by_month=None):
+    table = f"lake.sales.{name}"
+    if spark.catalog.tableExists(table):
+        rows.writeTo(table).overwrite(F.lit(True))
+    else:
+        new = rows.writeTo(table).using("iceberg")
+        (new.partitionedBy(F.months(by_month)) if by_month else new).create()
+    print(f"TABLE {name}: {spark.table(table).count():,} rows")
+
+
+save("customers", spark.read.parquet(f"{bucket}/raw/customers"))
+save("parts", spark.read.parquet(f"{bucket}/raw/parts"))
+save("order_lines", spark.read.parquet(f"{bucket}/raw/order_lines"), by_month="ordered_at")
+save("monthly_report", spark.read.parquet(f"{bucket}/reports/new"))  # Spark's own answer, to compare with
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Write once</span>source ~/pellworth-data/env.sh
+gcloud dataproc batches submit pyspark ~/pellworth-data/to_table.py \
+  --batch=table-$(date +%H%M%S) --labels=report=table \
+  --region=$REGION --version=2.3 --ttl=30m \
+  --service-account=$SPARK_SA --deps-bucket=gs://$BUCKET --staging-bucket=$BUCKET \
+  --properties=spark.dynamicAllocation.enabled=false,spark.executor.instances=2,dataproc.lakehouse.catalog.lake=projects/$PROJECT_ID/catalogs/pellworth \
+  -- gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/table.log</div></div><div class="step"><p><strong>Read them from BigQuery.</strong> No import and no copy. <code>ask.py</code> sends one question to BigQuery and shows what it read. <code>LAKE</code> stands for your own catalog.</p><div class="prompt-box good"><span class="label">The question script</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/ask.py &lt;&lt;'END_OF_FILE'
+"""Send one question to BigQuery. LAKE in the question means your own catalog. It never reads more than 20 GB."""
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+if "PROJECT_ID" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+PROJECT, REGION = os.environ["PROJECT_ID"], os.environ["REGION"]
+API = f"https://bigquery.googleapis.com/bigquery/v2/projects/{PROJECT}"
+token = subprocess.run(["gcloud", "auth", "print-access-token"], capture_output=True, text=True).stdout.strip()
+
+
+def call(path, body=None):
+    request = urllib.request.Request(API + path, data=json.dumps(body).encode() if body else None, headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "x-goog-user-project": PROJECT})
+    try:
+        with urllib.request.urlopen(request, timeout=90) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            why = json.load(e)["error"]["message"]
+        except (ValueError, KeyError):
+            why = "no reason given"
+        sys.exit(f"BigQuery said no ({e.code}): {why.replace(PROJECT, 'PROJECT')[:400]}")
+
+
+def ask(sql):
+    """The first rows as dictionaries, plus what the question cost."""
+    got = call("/queries", {"query": sql.replace("LAKE.", f"{PROJECT}.pellworth.sales."), "useLegacySql": False,
+                            "useQueryCache": False, "location": REGION, "timeoutMs": 60000, "maxResults": 20,
+                            "maximumBytesBilled": str(20 * 10**9)})
+    job = got["jobReference"]["jobId"]
+    where = urllib.parse.urlencode({"location": REGION, "timeoutMs": 60000, "maxResults": 20})
+    while not got.get("jobComplete"):
+        time.sleep(1)
+        got = call(f"/queries/{job}?{where}")
+    stats = call(f"/jobs/{job}?{urllib.parse.urlencode({'location': REGION})}")["statistics"]
+    names = [f["name"] for f in got["schema"]["fields"]]
+    rows = [dict(zip(names, (c["v"] for c in r["f"]))) for r in got.get("rows", [])]
+    billed = int(stats.get("query", {}).get("totalBytesBilled", 0))
+    return {"rows": rows, "total_rows": int(got.get("totalRows", 0)), "mb": round(billed / 2**20),
+            "seconds": (int(stats["endTime"]) - int(stats["creationTime"])) / 1000,
+            "dollars": billed / 2**40 * 6.25}
+
+
+if __name__ == "__main__":
+    answer = ask(sys.argv[1])
+    for row in answer["rows"]:
+        print("  ".join(f"{k}={v}" for k, v in row.items()))
+    print(f"({answer['seconds']:.1f} s, {answer['mb']:,} MB read)")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Which regions do we sell to?</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/ask.py 'SELECT region, COUNT(*) AS customers FROM `LAKE.customers` GROUP BY region ORDER BY region'</div></div><div class="step"><p><strong>Write the nightly report in SQL.</strong> Read <code>report.sql</code> beside <code>new_report.py</code>. Then run both comparisons: a year against a month, and Spark's report against the one from SQL, row by row. Guess first: how many seconds will BigQuery need?</p><div class="prompt-box good"><span class="label">The report in SQL, and the comparison</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/report.sql &lt;&lt;'END_OF_FILE'
+-- Pellworth's nightly report again: sales per customer, per month. This time in SQL.
+SELECT
+  customer_id,
+  region,
+  FORMAT_TIMESTAMP('%Y-%m', ordered_at) AS month,
+  COUNT(*) AS order_lines,
+  SUM(DIV(quantity * price_cents * (100 - discount_percent), 100)) AS value_cents
+FROM `LAKE.order_lines`
+JOIN `LAKE.parts` USING (part)
+JOIN `LAKE.customers` USING (customer_id)
+GROUP BY customer_id, region, month
+END_OF_FILE
+cat &gt; ~/pellworth-data/engines.py &lt;&lt;'END_OF_FILE'
+"""The same report in SQL, on the table that Spark wrote. Compares every row, the time and the cost."""
+import json
+import sys
+from pathlib import Path
+
+from ask import ask
+
+LAB = Path.home() / "pellworth-data"
+try:
+    spark = json.loads((LAB / "after.json").read_text())["new"]
+except (OSError, ValueError, KeyError):
+    sys.exit("after.json is missing. Finish session 2 first")
+report = "\n".join(x for x in (LAB / "report.sql").read_text().splitlines() if not x.startswith("--"))
+
+whole = ask("SELECT SUM(quantity) AS pieces FROM `LAKE.order_lines`")
+month = ask("SELECT SUM(quantity) AS pieces FROM `LAKE.order_lines` "
+            "WHERE ordered_at &gt;= '2026-06-01' AND ordered_at &lt; '2026-07-01'")
+print(f"One question about the whole year: {whole['mb']:,} MB read. The same about June: {month['mb']:,} MB\n")
+
+sql = ask(report)
+same = ask(f"""WITH sql_report AS ({report}),
+only_sql AS (SELECT * FROM sql_report EXCEPT DISTINCT SELECT customer_id, region, month, order_lines, value_cents FROM `LAKE.monthly_report`),
+only_spark AS (SELECT customer_id, region, month, order_lines, value_cents FROM `LAKE.monthly_report` EXCEPT DISTINCT SELECT * FROM sql_report)
+SELECT (SELECT COUNT(*) FROM only_sql) + (SELECT COUNT(*) FROM only_spark) AS different,
+  (SELECT COUNT(*) FROM `LAKE.monthly_report`) AS spark_rows""")["rows"][0]
+
+if int(same["different"]) and int(ask("SELECT COUNT(*) AS n FROM `LAKE.order_lines`")["rows"][0]["n"]) &gt; 50_000_000:
+    sys.exit("The late orders are already in the table, so the reports cannot match.\n"
+             "Run to_table.py again (it puts the first rows back), then this, then late.py and travel.py")
+
+
+def lines(name):
+    return sum(1 for x in (LAB / name).read_text().splitlines() if x.strip() and not x.strip().startswith(("#", "--", '"""')))
+
+
+def line(label, *cells):
+    print(f"{label:&lt;27}" + "".join(f"{c:&gt;18}" for c in cells))
+
+
+line("The same report", "Spark, session 2", "BigQuery SQL")
+line("From Enter to finished", f"{spark['whole']} s", f"{sql['seconds']:.0f} s")
+line("One run", f"${spark['dollars']:.3f}", f"${sql['dollars']:.3f}")
+line("Lines of code", lines("new_report.py"), lines("report.sql"))
+line("Rows in the report", f"{int(same['spark_rows']):,}", f"{sql['total_rows']:,}")
+line("Rows that are different", "", same["different"])
+print("\nBigQuery's first 1 TiB of reading each month is free, so you probably pay nothing for it today.")
+(LAB / "engines.json").write_text(json.dumps({
+    "year_mb": whole["mb"], "june_mb": month["mb"], "sql_seconds": sql["seconds"], "sql_mb": sql["mb"],
+    "sql_dollars": round(sql["dollars"], 4), "sql_rows": sql["total_rows"], "different": int(same["different"]),
+    "spark_rows": int(same["spark_rows"]), "spark_seconds": spark["whole"], "spark_dollars": spark["dollars"]}, indent=2) + "\n")
+print("Saved in engines.json")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Two engines, one answer</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/engines.py</div></div><div class="step"><p><strong>Change the table with Spark.</strong> A thousand order lines arrive late. Spark adds them, and prints the table's history. Each line is one <strong>snapshot</strong>.</p><div class="prompt-box good"><span class="label">The late orders</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/late.py &lt;&lt;'END_OF_FILE'
+"""A thousand order lines arrive late. Spark adds them, and the table remembers how it looked before."""
+import json
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+spark = SparkSession.builder.appName("late-orders").config("spark.sql.session.timeZone", "UTC").getOrCreate()
+table = "lake.sales.order_lines"
+OLD, LATE = 50_000_000, 1_000
+
+if spark.table(table).where(F.col("line_id") &gt;= OLD).count() == 0:  # never add them twice
+    spark.range(OLD, OLD + LATE, 1, 1).select(
+        F.col("id").alias("line_id"), F.lit("C-0002").alias("customer_id"), F.lit("PW-0001").alias("part"),
+        F.lit(1).cast("int").alias("quantity"), F.lit("2026-11-29 12:00:00").cast("timestamp").alias("ordered_at"),
+    ).writeTo(table).append()
+
+# Every change to the table is one snapshot. The newest one is our late orders.
+history = spark.sql(f"SELECT date_format(committed_at, 'yyyy-MM-dd HH:mm:ss') AS at, operation, "
+                    f"summary['added-records'] AS added FROM {table}.snapshots ORDER BY committed_at").collect()
+for h in history:
+    print(f"SNAPSHOT {h['at']} UTC  {h['operation']}  added {int(h['added'] or 0):,}")
+before = spark.sql(f"SELECT date_format(max(committed_at) - INTERVAL 2 SECONDS, 'yyyy-MM-dd HH:mm:ss') AS at "
+                   f"FROM {table}.snapshots").first()["at"]
+print("LATE " + json.dumps({"rows_now": spark.table(table).count(), "before": before}))
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Add the late orders</span>source ~/pellworth-data/env.sh
+gcloud dataproc batches submit pyspark ~/pellworth-data/late.py \
+  --batch=late-$(date +%H%M%S) --labels=report=late \
+  --region=$REGION --version=2.3 --ttl=30m \
+  --service-account=$SPARK_SA --deps-bucket=gs://$BUCKET --staging-bucket=$BUCKET \
+  --properties=spark.dynamicAllocation.enabled=false,spark.executor.instances=2,dataproc.lakehouse.catalog.lake=projects/$PROJECT_ID/catalogs/pellworth \
+  -- gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/late.log</div></div><div class="step"><p><strong>Look back in time.</strong> BigQuery sees the new rows at once. Then ask it for the same table as it was two seconds before the change.</p><div class="prompt-box good"><span class="label">Now and before</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/travel.py &lt;&lt;'END_OF_FILE'
+"""Ask BigQuery for the table as it is now, and as it was before the late orders."""
+import json
+import sys
+from pathlib import Path
+
+from ask import ask
+
+LAB = Path.home() / "pellworth-data"
+try:
+    lines = (LAB / "late.log").read_text().splitlines()
+    late = json.loads(next(x for x in reversed(lines) if x.startswith("LATE "))[5:])
+except (OSError, StopIteration, ValueError):
+    sys.exit("late.log is missing or not complete. Run late.py again, with the tee part of the command")
+count = "SELECT COUNT(*) AS n FROM `LAKE.order_lines`"
+now = int(ask(count)["rows"][0]["n"])
+before = int(ask(f"{count} FOR SYSTEM_TIME AS OF TIMESTAMP '{late['before']}+00'")["rows"][0]["n"])
+print(f"Now:                       {now:,} order lines")
+print(f"Before the late orders:    {before:,}")
+(LAB / "travel.json").write_text(json.dumps({"now": now, "before": before}) + "\n")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Now and before</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/travel.py</div></div><div class="step"><p><strong>Prove it.</strong> This check only reads. It prints no project IDs, billing IDs or addresses. You want <code>7 of 7 ready</code>.</p><div class="prompt-box good"><span class="label">The check</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/check3.py &lt;&lt;'END_OF_FILE'
+"""Session 3 check. It only reads, and prints no project IDs, billing IDs or addresses."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+if "SPARK_SA" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+project, region, spark_sa = (os.environ[k] for k in ("PROJECT_ID", "REGION", "SPARK_SA"))
+passed = 0
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def report(ok, good, bad, fix):
+    global passed
+    passed += bool(ok)
+    print(f"PASS  {good}" if ok else f"TODO  {bad}\n      {fix}")
+
+
+def saved(name):
+    try:
+        return json.loads((LAB / name).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+info = as_json("projects", "describe", project) or {}
+paid = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)")
+report(info.get("lifecycleState") == "ACTIVE" and paid == "True",
+       "The project is active and billing is linked", "The project or its billing is missing", "Run setup.sh again")
+
+policy = as_json("projects", "get-iam-policy", project) or {}
+roles = {b["role"] for b in policy.get("bindings", []) if f"serviceAccount:{spark_sa}" in b.get("members", [])}
+wanted = {"roles/dataproc.worker", "roles/biglake.editor", "roles/serviceusage.serviceUsageConsumer"}
+report(roles == wanted, "Spark's identity has three roles, and no more", f"Spark's identity has {len(roles)} roles, not these 3",
+       "Remove the extra roles" if roles &gt; wanted else "Run setup3.sh again")
+
+batches = as_json("dataproc", "batches", "list", f"--region={region}", f"--project={project}")
+done = {b.get("labels", {}).get("report") for b in batches or [] if b["state"] == "SUCCEEDED"}
+report({"table", "late"} &lt;= done, "Spark wrote the table, and changed it later",
+       "Not finished yet: " + ", ".join(sorted({"table", "late"} - done)), "Run that box again")
+
+engines, travel = saved("engines.json"), saved("travel.json")
+report(engines.get("spark_rows") == engines.get("sql_rows") == 60_000 and engines.get("different") == 0,
+       "Spark and SQL give the same report, all 60,000 rows of it", "The two reports are missing, or not the same", "Run engines.py again")
+report(0 &lt; engines.get("june_mb", 0) &lt; engines.get("year_mb", 0) / 4, "A question about one month reads only a small part of the table",
+       "I cannot see that one month is cheaper to read", "Run engines.py again")
+report(travel.get("now") == 50_001_000 and travel.get("before") == 50_000_000,
+       "BigQuery sees the late orders, and still knows how the table was before", "The two counts are missing or not right",
+       "Run late.py, then travel.py")
+
+clusters = as_json("dataproc", "clusters", "list", f"--region={region}", f"--project={project}")
+busy = None if batches is None else [b for b in batches if b["state"] in ("PENDING", "RUNNING", "CANCELLING")]
+report(clusters == [] and busy == [], "No cluster exists and nothing is running, so nothing charges you by the hour",
+       "I could not read your clusters and runs" if clusters is None or busy is None
+       else f"Still there: {len(clusters)} clusters, {len(busy)} runs", "Wait until your runs end, delete any cluster, and check again")
+
+print(f"\n{passed} of 7 ready")
+if engines:
+    print("\nYour two engines, safe to share:")
+    print(f"  Spark:    {engines['spark_seconds']} s from Enter to finished, ${engines['spark_dollars']:.3f}")
+    print(f"  BigQuery: {engines['sql_seconds']:.0f} s, {engines['sql_mb']:,} MB read, ${engines['sql_dollars']:.3f} before the free part")
+    print(f"  A year against a month: {engines['year_mb']:,} MB and {engines['june_mb']:,} MB")
+sys.exit(passed != 7)
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Check everything</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/check3.py</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> New roles can take a few minutes. If a Spark run ends with <code>403</code> or <code>PERMISSION_DENIED</code>, wait three minutes and send the same box again. If BigQuery does not find the table, check that the run in step 2 printed four <code>TABLE</code> lines. If you add the late orders too early, the comparison cannot match any more, and the script tells you how to go back. Before you share a run's output, remove your project ID.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 4</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Ask your own question.</strong> Which five parts sold best in June? Watch how many MB it reads, then remove the line with the dates and look again.
+      <div class="prompt-box good"><span class="label">Best sellers in June</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/ask.py 'SELECT part, SUM(quantity) AS pieces FROM `LAKE.order_lines` WHERE ordered_at &gt;= "2026-06-01" AND ordered_at &lt; "2026-07-01" GROUP BY part ORDER BY pieces DESC LIMIT 5'</div></li>
+      <li><strong>Look inside the table.</strong> List the files. Can you find the data, and the lists that belong to it?
+      <div class="prompt-box good"><span class="label">Files and lists</span>source ~/pellworth-data/env.sh
+gcloud storage ls -r gs://$BUCKET/lake/ | grep order_lines | head -40</div></li>
+      <li><strong>Defend a choice.</strong> Take a job you know. In two sentences, say which engine it should use, and what would change your mind.</li>
+      <li><strong>Leave the project.</strong> Nothing is running. You now store the orders twice, once as loose files and once as a table, which still costs only a few US cents a month.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="1"><p class="qtext">1 · Spark is replacing an Iceberg table and stops halfway. What does a BigQuery report show?</p><button class="qopt" type="button">A · Half of the new rows</button><button class="qopt" type="button">B · The complete old table</button><button class="qopt" type="button">C · An error, until Spark runs again</button><button class="qopt" type="button">D · Old and new rows mixed</button><p class="qwhy">Readers follow the list that the catalog points to, and that pointer moves only at the very end. The half-written files are on no list, so nobody reads them.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">2 · A nightly job joins four tables and adds up totals. Nobody has written it yet. Where do you start?</p><button class="qopt" type="button">A · Spark, because the data is big</button><button class="qopt" type="button">B · Both, to compare them</button><button class="qopt" type="button">C · SQL in BigQuery</button><button class="qopt" type="button">D · A cluster that stays on</button><p class="qwhy">Joins and totals are what SQL does best, and more people can read and repair it. Choose Spark when you can name the reason, such as a Python package or files that are not tables.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · Your orders are stored by month. Which question reads the least?</p><button class="qopt" type="button">A · Sales in June</button><button class="qopt" type="button">B · Sales of one customer, all year</button><button class="qopt" type="button">C · The average quantity, all year</button><button class="qopt" type="button">D · The number of pieces per part</button><p class="qwhy">For June, BigQuery can skip the files of the other eleven months. The other three questions need every month. In BigQuery you pay for what a question reads, so a good WHERE line saves money.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">How Google's Lakehouse works</span><span class="note"><a href="https://docs.cloud.google.com/lakehouse/docs/lakehouse-basics">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Setting up the Iceberg catalog</span><span class="note"><a href="https://docs.cloud.google.com/lakehouse/docs/set-up-lakehouse-iceberg-rest-catalog">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reading tables, and time travel</span><span class="note"><a href="https://docs.cloud.google.com/lakehouse/docs/query-table">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spark with the catalog</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/guides/create-lakehouse">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google's price for the catalog</span><span class="note"><a href="https://cloud.google.com/lakehouse/pricing">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google's prices for BigQuery</span><span class="note"><a href="https://cloud.google.com/bigquery/pricing">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">The Iceberg table format</span><span class="note"><a href="https://iceberg.apache.org/spec/">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">How Iceberg keeps readers safe</span><span class="note"><a href="https://iceberg.apache.org/docs/latest/reliability/">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company, its worst quarter and all order lines are invented</span></div></div>
+    <p>Helps with the Professional Data Engineer exam: section 2.2 on Spark and BigQuery, 3 on storage and data lakes, and 5.1 on cost.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Iceberg table</b><span>Data files, lists of those files, and one pointer to the current list.</span></div><div class="cheat-item"><b>Catalog</b><span>Keeps the pointer. Every engine asks it first.</span></div><div class="cheat-item"><b>Snapshot</b><span>The table at one moment. Old ones make time travel possible.</span></div><div class="cheat-item"><b>Partition</b><span>Rows stored by month, so a question about June skips the rest.</span></div><div class="cheat-item"><b>SQL first</b><span>Joins and totals. Use Spark when you can name the reason.</span></div><div class="cheat-item"><b>Every new terminal</b><span>source ~/pellworth-data/env.sh</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Reports read a lot and change little. A shop does the opposite: many small changes, all at once. In session 4, 20 buyers want the last 5 parts, and two databases have to decide who gets them.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/what-readers-see.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

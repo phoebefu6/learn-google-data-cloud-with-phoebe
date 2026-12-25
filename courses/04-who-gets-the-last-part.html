@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. Send 20 buyers after the last 5 parts in AlloyDB and Spanner, repair the code that oversells, and choose a database.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Who gets the last part? - learn google data cloud with phoebe">
+<meta property="og:description" content="Session 4 of 6. Send 20 buyers after the last 5 parts in AlloyDB and Spanner, repair the code that oversells, and choose a database.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/courses/04-who-gets-the-last-part.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 4 · Who gets the last part? - learn google data cloud with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-data-cloud-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Data Cloud for Agents · Session 4 of 6</div>
+    <h1>Who gets the <span class="accent">last part?</span></h1>
+    <p class="sub">Send 20 buyers after the last 5 parts in two databases, repair the code that oversells, and choose with a reason.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Builders who finished session 3</span>
+      <span class="chip audience">Needs the project from session 1</span>
+      <span class="chip time">45 min, plus about 20 of waiting</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Promises and choices</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the rush</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong>, our constructed example, opens a web shop. Reports can wait until morning. A buyer cannot.</p>
+    <p>In the first sale, 5 water pumps were left. Twenty people clicked at the same time, 20 cards were charged, and 15 customers got an apology. The code had been tested for weeks, always by one person at a time.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> The same shop in two databases, two repairs for overselling, and a one-page choice that a manager can read.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers transactions</span><h2>The gap between looking and buying</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A <strong>transaction</strong> is a group of steps that count together, or not at all. Many people think that this also keeps other buyers out. It does not.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How a shop oversells. Mia and Tom both look at the stock and both see 1 piece. Then there is a gap, while each of them is paying. In that gap the number they saw can get old. Mia buys, and 0 are left. Tom buys too, because he saw 1, and the stock is now minus 1.">
+<defs><filter id="g4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g4aH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g4aS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g4aG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g4aSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="150" height="60" rx="10" fill="#FFFFFF"/><rect x="30" y="210" width="150" height="60" rx="10" fill="#FFFFFF"/><rect x="250" y="70" width="150" height="60" rx="10" fill="#F0EFFE"/><rect x="250" y="210" width="150" height="60" rx="10" fill="#F0EFFE"/><rect x="640" y="70" width="170" height="60" rx="10" fill="#FBEFF6"/><rect x="640" y="210" width="170" height="60" rx="10" fill="#E3B9D3"/><path d="M184 100 L244 100" marker-end="url(#g4aAr)"/><path d="M184 240 L244 240" marker-end="url(#g4aAr)"/><path d="M404 100 L634 100" marker-end="url(#g4aAr)"/><path d="M404 240 L634 240" marker-end="url(#g4aAr)"/><path d="M425 60 L425 285 M615 60 L615 285" stroke-dasharray="6 7"/></g><text class="g4aH" x="105" y="105" text-anchor="middle">Mia</text><text class="g4aH" x="105" y="245" text-anchor="middle">Tom</text><text class="g4aH" x="325" y="96" text-anchor="middle">looks</text><text class="g4aS" x="325" y="116" text-anchor="middle">sees 1 piece</text><text class="g4aH" x="325" y="236" text-anchor="middle">looks</text><text class="g4aS" x="325" y="256" text-anchor="middle">sees 1 piece</text><text class="g4aH" x="725" y="96" text-anchor="middle">buys</text><text class="g4aS" x="725" y="116" text-anchor="middle">0 left</text><text class="g4aH" x="725" y="236" text-anchor="middle">buys too</text><text class="g4aH" x="725" y="256" text-anchor="middle">minus 1 left</text><text class="g4aG" x="520" y="42" text-anchor="middle">the gap</text><text class="g4aS" x="520" y="88" text-anchor="middle">paying</text><text class="g4aS" x="520" y="228" text-anchor="middle">paying</text><text class="g4aG" x="520" y="172" text-anchor="middle">both numbers</text><text class="g4aG" x="520" y="190" text-anchor="middle">can get old here</text></svg><figcaption>🔍 Click to zoom - the danger is the gap between looking and buying</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Each database makes a different promise<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p>AlloyDB is PostgreSQL, run by Google. Its normal setting is called <strong>read committed</strong>: you only see finished work, but a number you read a moment ago may have changed since.</p><p>Spanner's normal setting is <strong>serializable</strong>: the result is as if the buyers had come one by one. The price is that some transactions are stopped and must start again. AlloyDB can promise this too, but you have to ask for it.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Three repairs, and one safety net<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Ask for the strict setting</strong>, and start again when the database says so. <strong>Lock the row</strong> while you look at it, with <code>SELECT ... FOR UPDATE</code>, so the others wait in line. Or <strong>use one step</strong>: <code>UPDATE ... SET pieces = pieces - 1 WHERE pieces &gt; 0</code>, and then ask how many rows changed.</p><p>As a safety net, add a rule to the table: <code>CHECK (pieces &gt;= 0)</code>. Then wrong code gets an error, and the stock can never go below zero. Take the payment after you have the piece, and give the piece back if the payment fails.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers what each setting promises</span><h2>Who gets the last part?</h2><span class="tag concept">4 min live</span></div>
+    <p class="lede">One piece is left, and two people want it. Choose how the code is written, and when they come.</p>
+    <div class="cost" id="lastpart"></div>
+    <div class="callout tip"><p><strong>Try this next.</strong> Let them come one after the other, and try all four versions. Which test would have found the problem before the sale?</p></div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers the choice of database</span><h2>One strong machine, or many</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You can stop overselling in both. So choose for a different reason: where do the changes go, and what does your team already know?</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 386" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Where a change goes. In AlloyDB, one machine takes every change and writes it to shared storage. In Spanner, the rows are divided over many servers, for example parts A to H, I to Q and R to Z, and each group of rows is kept in 3 copies.">
+<defs><filter id="g4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g4bH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g4bS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g4bG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g4bSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="120" y="70" width="180" height="56" rx="10" fill="#FFFFFF"/><rect x="110" y="180" width="200" height="74" rx="10" fill="#E3B9D3"/><rect x="110" y="310" width="200" height="46" rx="10" fill="#F0EFFE"/><path d="M210 130 L210 174" marker-end="url(#g4bAr)"/><path d="M210 258 L210 304" marker-end="url(#g4bAr)"/><path d="M425 40 L425 370" stroke-dasharray="6 7"/><rect x="545" y="70" width="180" height="56" rx="10" fill="#FFFFFF"/><rect x="460" y="180" width="104" height="74" rx="10" fill="#E3B9D3"/><rect x="583" y="180" width="104" height="74" rx="10" fill="#E3B9D3"/><rect x="706" y="180" width="104" height="74" rx="10" fill="#E3B9D3"/><rect x="460" y="310" width="104" height="46" rx="10" fill="#F0EFFE"/><rect x="583" y="310" width="104" height="46" rx="10" fill="#F0EFFE"/><rect x="706" y="310" width="104" height="46" rx="10" fill="#F0EFFE"/><path d="M590 130 L520 174" marker-end="url(#g4bAr)"/><path d="M635 130 L635 174" marker-end="url(#g4bAr)"/><path d="M680 130 L752 174" marker-end="url(#g4bAr)"/><path d="M512 258 L512 304" marker-end="url(#g4bAr)"/><path d="M635 258 L635 304" marker-end="url(#g4bAr)"/><path d="M758 258 L758 304" marker-end="url(#g4bAr)"/></g><text class="g4bH" x="210" y="40" text-anchor="middle">AlloyDB</text><text class="g4bH" x="635" y="40" text-anchor="middle">Spanner</text><text class="g4bH" x="210" y="103" text-anchor="middle">all buyers</text><text class="g4bH" x="635" y="103" text-anchor="middle">all buyers</text><text class="g4bH" x="210" y="212" text-anchor="middle">one machine</text><text class="g4bH" x="210" y="234" text-anchor="middle">takes every change</text><text class="g4bS" x="210" y="338" text-anchor="middle">shared storage</text><text class="g4bH" x="512" y="212" text-anchor="middle">parts</text><text class="g4bH" x="512" y="234" text-anchor="middle">A to H</text><text class="g4bS" x="512" y="338" text-anchor="middle">3 copies</text><text class="g4bH" x="635" y="212" text-anchor="middle">parts</text><text class="g4bH" x="635" y="234" text-anchor="middle">I to Q</text><text class="g4bS" x="635" y="338" text-anchor="middle">3 copies</text><text class="g4bH" x="758" y="212" text-anchor="middle">parts</text><text class="g4bH" x="758" y="234" text-anchor="middle">R to Z</text><text class="g4bS" x="758" y="338" text-anchor="middle">3 copies</text></svg><figcaption>🔍 Click to zoom - one strong machine, or many that share the rows</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Start with what your team knows<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>AlloyDB</strong> speaks PostgreSQL, so your tools and your code keep working. One machine takes every change. You can make it bigger, and add more machines that only read.</p><p><strong>Spanner</strong> divides the rows over many servers, so it can keep growing. With the right setup, it also stays correct across several regions. But you design tables and keys for it. If everybody changes the same row, many servers do not help.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What tonight does not prove<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>You use two free trials, so do not compare their speed. Google says that Spanner's trial is not meant for speed tests. Look at the number of sales, and at how often a transaction had to start again.</p><p>The free time is also limited. AlloyDB's trial ends after 30 days and Spanner's after 90, and each project gets only one of each. A paid version of either charges for every hour that it exists, even with no buyers.</p></div></details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Twenty buyers, five parts, two databases</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">You need the project from session 1. Copy one box at a time, in this order. Both databases are free trials, so I expect this lab to cost nothing.</p>
+    <div class="steps"><div class="step"><p><strong>Create both databases, and take a break.</strong> Open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a> with your personal account. The script asks for the two free trials and nothing else. It makes a password for AlloyDB, keeps it in a file that only you can read, and never shows it. I expect 15 to 20 minutes, mostly for AlloyDB.</p><div class="prompt-box good"><span class="label">The two free trials</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/setup4.sh &lt;&lt;'END_OF_FILE'
+#!/bin/bash
+# Creates two databases as free trials: Spanner and AlloyDB. It never creates a paid one.
+# Safe to run again: it skips whatever is already there, and waits for whatever is still being built.
+source ~/pellworth-data/env.sh || exit 1
+cd ~/pellworth-data || exit 1
+LOG=~/pellworth-data/setup4.log; : &gt; "$LOG"
+stop() { echo; echo "STOPPED: $1"; echo "Fix that, then run this script again. Details are in $LOG"; exit 1; }
+try() { # try TIMES COMMAND...: new permissions and products need a moment, so ask again before giving up
+  local n=$1 i; shift
+  for ((i = 1; i &lt;= n; i++)); do "$@" &gt;&gt; "$LOG" 2&gt;&amp;1 &amp;&amp; return 0; [ "$i" -lt "$n" ] &amp;&amp; sleep 10; done
+  return 1
+}
+P="--project=$PROJECT_ID"; HERE="--region=$REGION $P"
+
+echo "1 of 6  Switch on the products"
+try 3 gcloud services enable spanner.googleapis.com alloydb.googleapis.com servicenetworking.googleapis.com $P \
+  || stop "The products were not switched on"
+
+echo "2 of 6  Google's Python libraries"
+have_libs() { .venv/bin/python -c "import google.cloud.spanner, google.cloud.alloydbconnector, pg8000"; }
+get_libs() {
+  have_libs || { python3 -m venv .venv &amp;&amp; .venv/bin/pip install -q "google-cloud-spanner==3.72.3" \
+    "google-cloud-alloydb-connector[pg8000]==1.16.0" "pg8000==1.31.8" &amp;&amp; have_libs; }
+}
+try 2 get_libs || stop "The Python libraries were not installed"
+
+echo "3 of 6  Spanner, as a free trial"
+make_spanner() {
+  gcloud spanner instances describe pellworth-shop $P || gcloud spanner instances create pellworth-shop $P \
+    --instance-type=free-instance --config="regional-$REGION" --description="Pellworth shop"
+}
+try 3 make_spanner || stop "The Spanner trial was not created"
+
+echo "4 of 6  A private path between your network and AlloyDB"
+make_range() {
+  gcloud compute addresses describe alloydb-range --global $P || gcloud compute addresses create alloydb-range --global $P \
+    --purpose=VPC_PEERING --prefix-length=16 --network=default
+}
+make_path() {
+  gcloud services vpc-peerings list --network=default $P --format='value(peering)' | grep -q . \
+    || gcloud services vpc-peerings connect --service=servicenetworking.googleapis.com --ranges=alloydb-range --network=default $P
+}
+try 3 make_range || stop "The address range was not created"
+try 6 make_path || stop "The private path was not created"
+
+echo "5 of 6  AlloyDB, as a free trial (a few minutes)"
+if [ ! -s .alloydb-password ]; then # made here, kept in a file that only you can read, and never shown
+  (umask 077; python3 -c "import secrets; print('Aa1-' + secrets.token_urlsafe(24))" &gt; .alloydb-password)
+fi
+state() { gcloud alloydb "$@" $HERE --format='value(state)' 2&gt;&gt; "$LOG"; }
+wait_for() { local i; for ((i = 0; i &lt; 90; i++)); do [ "$(state "$@")" = READY ] &amp;&amp; { [ "$i" = 0 ] || echo; return 0; }; printf .; sleep 20; done; return 1; }
+CLUSTER="clusters describe pellworth-shop"; MACHINE="instances describe main --cluster=pellworth-shop"
+if [ -z "$(state $CLUSTER)" ]; then
+  try 3 gcloud alloydb clusters create pellworth-shop $HERE --subscription-type=TRIAL --network=default \
+    --password="$(cat .alloydb-password)" || [ -n "$(state $CLUSTER)" ] || stop "The AlloyDB trial was not created"
+fi
+wait_for $CLUSTER || stop "The AlloyDB cluster is not ready yet"
+
+echo "6 of 6  The machine inside AlloyDB (about 10 minutes)"
+if [ -z "$(state $MACHINE)" ]; then
+  try 2 gcloud alloydb instances create main --cluster=pellworth-shop $HERE --instance-type=PRIMARY --cpu-count=8 \
+    --availability-type=ZONAL --require-connectors --assign-inbound-public-ip=ASSIGN_IPV4 \
+    --database-flags=password.enforce_complexity=on \
+    || [ -n "$(state $MACHINE)" ] || stop "The AlloyDB machine was not created"
+fi
+wait_for $MACHINE || stop "The AlloyDB machine is not ready yet"
+echo; echo "READY. Both databases are free trials"
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Run on its own</span>bash ~/pellworth-data/setup4.sh</div></div><div class="step"><p><strong>Read the shop while you wait.</strong> Save both files in a second terminal tab. <code>shops.py</code> holds the same shop twice. Find <code>together</code> in both halves: look, pay, buy, in one transaction. Then guess: how many of the 5 pieces will each database sell?</p><div class="prompt-box good"><span class="label">The shop, and the rush</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/shops.py &lt;&lt;'END_OF_FILE'
+"""The same small shop in two databases: 5 pieces of one part, and several ways to sell them."""
+import os
+import random
+import sys
+import threading
+import time
+import uuid
+from pathlib import Path
+
+if "PROJECT_ID" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+os.environ.setdefault("SPANNER_DISABLE_BUILTIN_METRICS", "true")  # keeps the output short
+PROJECT, REGION = os.environ["PROJECT_ID"], os.environ["REGION"]
+PART, PIECES = "PW-0417", 5
+THINKING = 0.5  # seconds between looking at the stock and buying: the card payment, for example
+
+
+class AlloyDB:
+    """PostgreSQL, run by Google. Each buyer has a connection of their own."""
+
+    def __init__(self):
+        from google.cloud.alloydbconnector import Connector
+        self.connector = Connector(enable_builtin_telemetry=False)
+        self.password = (Path.home() / "pellworth-data/.alloydb-password").read_text().strip()
+        self.mine = threading.local()
+
+    def connection(self):
+        if not hasattr(self.mine, "c"):
+            self.mine.c = self.connector.connect(
+                f"projects/{PROJECT}/locations/{REGION}/clusters/pellworth-shop/instances/main", "pg8000",
+                user="postgres", password=self.password, db="postgres", ip_type="PUBLIC")
+        return self.mine.c
+
+    ready = connection
+
+    def run(self, sql, **values):
+        cursor = self.connection().cursor()
+        cursor.execute(sql, tuple(values.values()))
+        return cursor
+
+    def reset(self):
+        self.run("CREATE TABLE IF NOT EXISTS stock (part text PRIMARY KEY, pieces int NOT NULL)")
+        self.run("CREATE TABLE IF NOT EXISTS sales (sale_id text PRIMARY KEY, part text NOT NULL, buyer int NOT NULL)")
+        self.run("DELETE FROM sales")
+        self.run("DELETE FROM stock")
+        self.run("INSERT INTO stock VALUES (%s, %s)", part=PART, pieces=PIECES)
+        self.connection().commit()
+
+    def look(self):
+        return self.run("SELECT pieces FROM stock WHERE part = %s", part=PART).fetchone()[0]
+
+    def sell(self, buyer):
+        self.run("UPDATE stock SET pieces = pieces - 1 WHERE part = %s", part=PART)
+        self.run("INSERT INTO sales VALUES (%s, %s, %s)", id=str(uuid.uuid4()), part=PART, buyer=buyer)
+
+    def together(self, buyer):
+        """Look, pay and buy in one transaction, with AlloyDB's normal setting."""
+        bought = self.look() &gt; 0
+        if bought:
+            time.sleep(THINKING)
+            self.sell(buyer)
+        self.connection().commit()
+        return bought, 1
+
+    def strict(self, buyer):
+        """The same steps, but ask for the strictest promise. The database may say: start again."""
+        from pg8000.exceptions import DatabaseError
+        for tries in range(1, 200):
+            try:
+                self.run("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+                bought, _ = self.together(buyer)
+                return bought, tries
+            except DatabaseError as e:
+                self.connection().rollback()
+                if e.args[0].get("C") != "40001":  # 40001 means: somebody else was faster, try again
+                    raise
+                time.sleep(random.random() * 0.2)
+        raise RuntimeError("gave up after 200 tries")
+
+    def onestep(self, buyer):
+        """Take a piece only if there is one, in a single statement. Pay after that."""
+        taken = self.run("UPDATE stock SET pieces = pieces - 1 WHERE part = %s AND pieces &gt; 0", part=PART).rowcount == 1
+        if taken:
+            self.run("INSERT INTO sales VALUES (%s, %s, %s)", id=str(uuid.uuid4()), part=PART, buyer=buyer)
+        self.connection().commit()
+        return taken, 1
+
+    def count(self):
+        left, sold = self.look(), self.run("SELECT COUNT(*) FROM sales").fetchone()[0]
+        self.connection().commit()
+        return sold, left
+
+    def close(self):
+        self.connector.close()
+
+
+class Spanner:
+    """Google's own database. Its library starts a transaction again by itself."""
+
+    def __init__(self):
+        from google.cloud import spanner
+        self.types = spanner.param_types
+        self.instance = spanner.Client(project=PROJECT).instance("pellworth-shop")
+        self.db = self.instance.database("shop")
+
+    def ready(self):
+        self.look()
+
+    def reset(self):
+        tables = [
+            "CREATE TABLE stock (part STRING(20) NOT NULL, pieces INT64 NOT NULL) PRIMARY KEY (part)",
+            "CREATE TABLE sales (sale_id STRING(36) NOT NULL, part STRING(20) NOT NULL, buyer INT64 NOT NULL) "
+            "PRIMARY KEY (sale_id)"]
+        if not self.db.exists():
+            self.instance.database("shop", ddl_statements=tables).create().result(300)
+
+        def fill(t):
+            t.execute_update("DELETE FROM sales WHERE true")
+            t.execute_update("DELETE FROM stock WHERE true")
+            t.execute_update("INSERT INTO stock (part, pieces) VALUES (@part, @pieces)", params={"part": PART, "pieces": PIECES},
+                             param_types={"part": self.types.STRING, "pieces": self.types.INT64})
+        self.db.run_in_transaction(fill)
+
+    def read(self, where):
+        return list(where.execute_sql("SELECT pieces FROM stock WHERE part = @part", params={"part": PART},
+                                      param_types={"part": self.types.STRING}))[0][0]
+
+    def look(self):
+        with self.db.snapshot() as now:
+            return self.read(now)
+
+    def sell(self, t, buyer):
+        t.execute_update("UPDATE stock SET pieces = pieces - 1 WHERE part = @part", params={"part": PART},
+                         param_types={"part": self.types.STRING})
+        t.execute_update("INSERT INTO sales (sale_id, part, buyer) VALUES (@id, @part, @buyer)",
+                         params={"id": str(uuid.uuid4()), "part": PART, "buyer": buyer},
+                         param_types={"id": self.types.STRING, "part": self.types.STRING, "buyer": self.types.INT64})
+
+    def together(self, buyer):
+        """Look, pay and buy in one transaction, with Spanner's normal setting."""
+        tries = 0
+
+        def steps(t):
+            nonlocal tries
+            tries += 1
+            if self.read(t) &lt;= 0:
+                return False
+            time.sleep(THINKING)
+            self.sell(t, buyer)
+            return True
+        return self.db.run_in_transaction(steps, timeout_secs=180), tries
+
+    def apart(self, buyer):
+        """Look first. Then pay, and buy in a transaction that never looks again."""
+        if self.look() &lt;= 0:
+            return False, 1
+        time.sleep(THINKING)
+        tries = 0
+
+        def steps(t):
+            nonlocal tries
+            tries += 1
+            self.sell(t, buyer)
+        self.db.run_in_transaction(steps, timeout_secs=180)
+        return True, tries
+
+    def count(self):
+        with self.db.snapshot(multi_use=True) as now:
+            return list(now.execute_sql("SELECT COUNT(*) FROM sales"))[0][0], self.read(now)
+
+    def close(self):
+        pass
+
+
+SHOPS = {"alloydb": (AlloyDB, ("together", "strict", "onestep")), "spanner": (Spanner, ("together", "apart"))}
+END_OF_FILE
+cat &gt; ~/pellworth-data/rush.py &lt;&lt;'END_OF_FILE'
+"""Twenty buyers want the last five pieces, at the same moment. How many are sold?"""
+import json
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from shops import PIECES, SHOPS
+
+RESULTS = Path.home() / "pellworth-data/rush.json"
+BUYERS = 20
+if len(sys.argv) != 3 or sys.argv[1] not in SHOPS or sys.argv[2] not in SHOPS[sys.argv[1]][1]:
+    sys.exit("Use one of these:\n" + "\n".join(f"  rush.py {s} {w}" for s, (_, ways) in SHOPS.items() for w in ways))
+name, way = sys.argv[1:]
+try:
+    shop = SHOPS[name][0]()
+    shop.reset()
+except Exception as e:
+    sys.exit(f"I could not reach {name} ({type(e).__name__}). Run setup4.sh again, wait two minutes, and try again.\n{str(e)[:300]}")
+gate = threading.Barrier(BUYERS)
+
+
+def buyer(number):
+    shop.ready()   # connect first, so that everybody starts together
+    gate.wait(120)
+    return getattr(shop, way)(number)
+
+
+with ThreadPoolExecutor(BUYERS) as pool:
+    started = time.time()
+    outcomes = list(pool.map(buyer, range(1, BUYERS + 1)))
+seconds = time.time() - started
+told_yes = sum(bought for bought, _ in outcomes)
+restarts = sum(tries - 1 for _, tries in outcomes)
+sold, left = shop.count()
+shop.close()
+
+print(f"{name}, {way}: {getattr(shop, way).__doc__}")
+print(f"  pieces on the shelf: {PIECES}")
+print(f"  buyers who heard yes: {told_yes}")
+print(f"  sales in the database: {sold}, pieces left: {left}")
+print(f"  transactions that had to start again: {restarts}, whole rush: {seconds:.0f} s")
+print("  OVERSOLD: " + str(sold - PIECES) + " people paid for nothing" if sold &gt; PIECES else "  RIGHT: nobody paid for nothing")
+try:
+    results = json.loads(RESULTS.read_text())
+except (OSError, ValueError):
+    results = {}
+results[f"{name} {way}"] = {"yes": told_yes, "sold": sold, "left": left, "restarts": restarts, "seconds": round(seconds, 1)}
+RESULTS.write_text(json.dumps(results, indent=2) + "\n")
+END_OF_FILE</span></div></div><div class="step"><p><strong>Open the doors.</strong> Wait for <code>READY</code> first. Twenty buyers start at the same moment, first in AlloyDB and then in Spanner. The steps in the code are the same. A rush in Spanner can take two or three minutes, because buyers have to start again.</p><div class="prompt-box good"><span class="label">Twenty buyers in AlloyDB</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py alloydb together</div><div class="prompt-box good"><span class="label">Twenty buyers in Spanner</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py spanner together</div></div><div class="step"><p><strong>Repair the shop in AlloyDB, twice.</strong> <code>strict</code> keeps the steps, but asks for the strictest promise, and starts again when AlloyDB says so. <code>onestep</code> looks and takes in one single statement. Compare how many transactions had to start again.</p><div class="prompt-box good"><span class="label">Repair 1: a stricter promise</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py alloydb strict</div><div class="prompt-box good"><span class="label">Repair 2: one single step</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py alloydb onestep</div></div><div class="step"><p><strong>Now break Spanner.</strong> This version looks before the transaction starts, and never looks again. It is an easy mistake, and even the strictest setting cannot see it.</p><div class="prompt-box good"><span class="label">Look outside the transaction</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py spanner apart</div></div><div class="step"><p><strong>Write the one-page choice.</strong> The second box opens the page in the editor. Replace the four lines that start with <code>...</code>, and save. Write for a manager who has never heard of transactions.</p><div class="prompt-box good"><span class="label">An empty page</span>cat &gt; ~/pellworth-data/choice.md &lt;&lt;'END_OF_FILE'
+# Which database for Pellworth's shop?
+
+Replace every line that starts with ... by one or two sentences of your own.
+
+## What we saw when 20 people wanted 5 pieces
+...
+
+## Our choice
+...
+
+## The best reason for the other one
+...
+
+## What would change our mind
+...
+END_OF_FILE</div><div class="prompt-box good"><span class="label">Open it</span>cloudshell edit ~/pellworth-data/choice.md</div></div><div class="step"><p><strong>Prove it.</strong> This check only reads. It prints no project IDs, billing IDs or passwords. You want <code>8 of 8 ready</code>.</p><div class="prompt-box good"><span class="label">The check</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/check4.py &lt;&lt;'END_OF_FILE'
+"""Session 4 check. It only reads, and prints no project IDs, billing IDs or addresses."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+if "SPARK_SA" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+project, region = os.environ["PROJECT_ID"], os.environ["REGION"]
+passed = 0
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def report(ok, good, bad, fix):
+    global passed
+    passed += bool(ok)
+    print(f"PASS  {good}" if ok else f"TODO  {bad}\n      {fix}")
+
+
+def saved(name):
+    try:
+        return json.loads((LAB / name).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+info = as_json("projects", "describe", project) or {}
+paid = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)")
+report(info.get("lifecycleState") == "ACTIVE" and paid == "True",
+       "The project is active and billing is linked", "The project or its billing is missing", "Run setup.sh again")
+
+spanner = as_json("spanner", "instances", "describe", "pellworth-shop", f"--project={project}") or {}
+alloydb = as_json("alloydb", "clusters", "describe", "pellworth-shop", f"--region={region}", f"--project={project}") or {}
+kinds = [spanner.get("instanceType", "missing"), alloydb.get("subscriptionType", "missing")]
+report(kinds == ["FREE_INSTANCE", "TRIAL"], "Both databases are free trials", f"Spanner is {kinds[0]}, AlloyDB is {kinds[1]}",
+       "Run setup4.sh again" if "missing" in kinds else "Delete the one that is not a free trial, because it charges you by the hour")
+
+runs = saved("rush.json")
+
+
+def sold(name):
+    return runs.get(name, {}).get("sold", 0)
+
+
+report(sold("alloydb together") &gt; 5, f"AlloyDB's normal setting sold {sold('alloydb together')} pieces, out of 5",
+       "AlloyDB has not oversold yet", "Run rush.py alloydb together")
+report(sold("spanner together") == 5, "Spanner sold exactly 5, with the same steps", "Spanner has not sold exactly 5 yet",
+       "Run rush.py spanner together")
+report(sold("alloydb strict") == 5 and sold("alloydb onestep") == 5, "Both repairs in AlloyDB sell exactly 5",
+       "One of the two repairs is missing", "Run rush.py alloydb strict, and rush.py alloydb onestep")
+report(sold("spanner apart") &gt; 5, f"Spanner sold {sold('spanner apart')} when the code looked outside the transaction",
+       "Spanner has not oversold yet", "Run rush.py spanner apart")
+
+try:
+    page = (LAB / "choice.md").read_text().splitlines()
+except OSError:
+    page = []
+parts = [x for x in page if x.startswith("## ")]
+own = [x for x in page if len(x.split()) &gt;= 5 and not x.startswith(("#", "Replace every line"))]
+report(len(parts) == 4 and len(own) &gt;= 4 and not any(x.startswith("...") for x in page), "Your one-page choice is written",
+       "Your one-page choice is not finished", "Open choice.md, and replace the four lines that start with ...")
+
+clusters = as_json("dataproc", "clusters", "list", f"--region={region}", f"--project={project}")
+batches = as_json("dataproc", "batches", "list", f"--region={region}", f"--project={project}")
+busy = None if batches is None else [b for b in batches if b["state"] in ("PENDING", "RUNNING", "CANCELLING")]
+report(clusters == [] and busy == [], "No Spark is running, so nothing charges you by the hour",
+       "I could not read your clusters and runs" if clusters is None or busy is None
+       else f"Still there: {len(clusters)} clusters, {len(busy)} runs", "Wait until your runs end, delete any cluster, and check again")
+
+print(f"\n{passed} of 8 ready")
+if runs:
+    print("\nYour five rushes, safe to share:")
+    for name, r in runs.items():
+        print(f"  {name:&lt;18} sold {r['sold']:&gt;2} of 5, started again {r['restarts']:&gt;3} times, {r['seconds']:.0f} s")
+sys.exit(passed != 8)
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Check everything</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/check4.py</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> If the script stops, or Cloud Shell closes while you wait, run it again. It skips what is done, and waits for the rest. If it says that a trial was not created, open <code>setup4.log</code> in the same folder: each project gets one trial of each kind, ever. Do not create a paid one instead. If a rush cannot reach a database, wait two minutes and send the same box again. Before you share the log, remove your project ID.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 5</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Close the gap, almost.</strong> After <code>8 of 8</code>, take away the half second of paying. Does AlloyDB still oversell? The last line puts the half second back.
+      <div class="prompt-box good"><span class="label">No time to pay</span>source ~/pellworth-data/env.sh
+sed -i 's/^THINKING = 0.5/THINKING = 0/' ~/pellworth-data/shops.py
+~/pellworth-data/.venv/bin/python ~/pellworth-data/rush.py alloydb together
+sed -i 's/^THINKING = 0 /THINKING = 0.5 /' ~/pellworth-data/shops.py</div></li>
+      <li><strong>Find a gap of your own.</strong> Seats, appointments, coupons, holidays: where does something you know look first, and act later? Write down what two people at once would do to it.</li>
+      <li><strong>Test your page.</strong> Give your one-page choice to somebody who does not work with data. Ask them which database you chose, and why.</li>
+      <li><strong>Delete AlloyDB when you are done.</strong> The later sessions do not need it. If a trial simply runs out, Google keeps a last backup and charges a little for storing it. If you delete it yourself, there is none. You cannot get a second trial in this project, so finish your rushes first. Spanner can stay: its trial ends by itself.
+      <div class="prompt-box good"><span class="label">Delete AlloyDB, for good</span>source ~/pellworth-data/env.sh
+gcloud alloydb clusters delete pellworth-shop --region=$REGION --project=$PROJECT_ID --force</div></li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · A shop looks at the stock, takes the payment, and then lowers the stock. All of it is one transaction, with PostgreSQL's normal setting. Can it oversell?</p><button class="qopt" type="button">A · No, a transaction makes it safe</button><button class="qopt" type="button">B · Only if the machine is too slow</button><button class="qopt" type="button">C · Yes, the number it saw can be old</button><button class="qopt" type="button">D · Only with more than 100 buyers</button><p class="qwhy">The normal setting, read committed, does not protect a number that you read earlier. Somebody else can change it while you take the payment. You saw this with 20 buyers, and two are enough.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · Spanner stops your transaction and says: aborted. What should your code do?</p><button class="qopt" type="button">A · Run the whole transaction again</button><button class="qopt" type="button">B · Show the buyer an error</button><button class="qopt" type="button">C · Send only the last statement again</button><button class="qopt" type="button">D · Switch to a weaker setting</button><p class="qwhy">Somebody else was faster, so your numbers may be old. Start from the first look, not from the middle. Google's library for Spanner does this for you. In AlloyDB you write the loop yourself.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A company sells in one country. Its team and its tools know PostgreSQL. Which database do you try first?</p><button class="qopt" type="button">A · Spanner, because it is stricter</button><button class="qopt" type="button">B · Both, and copy the data between them</button><button class="qopt" type="button">C · BigQuery, because it is cheaper</button><button class="qopt" type="button">D · AlloyDB, with careful code</button><p class="qwhy">One strong machine is enough for many shops, and the tools keep working. Choose Spanner when one machine cannot take all the changes, or when several regions must agree at once. Overselling alone is no reason, because one better statement repairs it.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AlloyDB: what it is</span><span class="note"><a href="https://docs.cloud.google.com/alloydb/docs/overview">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AlloyDB: the free trial</span><span class="note"><a href="https://docs.cloud.google.com/alloydb/docs/free-trial-cluster">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AlloyDB: connecting from Python</span><span class="note"><a href="https://docs.cloud.google.com/alloydb/docs/connect-language-connectors">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">PostgreSQL: what each setting promises</span><span class="note"><a href="https://www.postgresql.org/docs/current/transaction-iso.html">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spanner: the free trial</span><span class="note"><a href="https://docs.cloud.google.com/spanner/docs/free-trial-instance">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spanner: its two settings</span><span class="note"><a href="https://docs.cloud.google.com/spanner/docs/isolation-levels">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spanner: transactions</span><span class="note"><a href="https://docs.cloud.google.com/spanner/docs/transactions">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spanner: copies of each row</span><span class="note"><a href="https://docs.cloud.google.com/spanner/docs/replication">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company, its sale and all buyers are invented</span></div></div>
+    <p>Helps with the Professional Data Engineer exam: section 3 on choosing where to store data.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Transaction</b><span>Steps that count together, or not at all. That alone does not stop overselling.</span></div><div class="cheat-item"><b>Read committed</b><span>AlloyDB's normal setting. What you read can change before you buy.</span></div><div class="cheat-item"><b>Serializable</b><span>As if buyers came one by one. Spanner's normal setting. Be ready to start again.</span></div><div class="cheat-item"><b>One step</b><span>UPDATE ... WHERE pieces > 0. Then ask how many rows changed.</span></div><div class="cheat-item"><b>AlloyDB or Spanner</b><span>PostgreSQL on one strong machine, or rows divided over many.</span></div><div class="cheat-item"><b>Every new terminal</b><span>source ~/pellworth-data/env.sh</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The shop now knows its buyers: names, emails, phone numbers. In session 5 you hide the people and keep the pattern, and then try to find one of them anyway.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/last-part.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

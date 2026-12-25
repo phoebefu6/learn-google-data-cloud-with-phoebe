@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Fix the slow step of an old Spark job, run it without a cluster, and prove row by row that the answers are still the same.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Turn the machine off - learn google data cloud with phoebe">
+<meta property="og:description" content="Session 2 of 6. Fix the slow step of an old Spark job, run it without a cluster, and prove row by row that the answers are still the same.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/courses/02-turn-the-machine-off.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · Turn the machine off - learn google data cloud with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-data-cloud-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Data Cloud for Agents · Session 2 of 6</div>
+    <h1>Turn the <span class="accent">machine off</span></h1>
+    <p class="sub">Fix the step that everybody waits for, run the job without a cluster, and prove that not one cent has moved.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Builders who finished session 1</span>
+      <span class="chip audience">Needs the project from session 1</span>
+      <span class="chip time">45 min, plus some waiting</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Joins, proof and cost</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: no machine</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong>, our constructed example, now knows what its nightly job takes, costs and answers. It also knows that one customer holds up everybody else.</p>
+    <p>The team removes two old settings, and the job gets faster. The finance manager has one question: are the numbers still right? The team says the grand total matches. The finance manager once saw two customers swapped in a report with a perfect total, and asks for better proof.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> A before-and-after table with time, cost and answers, and a proof that covers all 60,000 rows.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers joins and skew</span><h2>Fix the slow step</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">The old job moved 50 million order lines, only to look up a region and a discount for each customer. The customer list has 5,000 rows. It is far easier to move the list.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two ways to join order lines with a small table. Before: rows move, so that all rows of one customer meet. Customer C-0001 has half the rows. They all go to one CPU, together with a few other customers, while everybody waits. After: the order lines stay in pieces where they are, and every CPU gets its own copy of the small table, such as the price list. The work is even.">
+<defs><filter id="g2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g2aH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g2aS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g2aG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g2aSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="130" height="60" rx="10" fill="#FFFFFF"/><rect x="30" y="170" width="130" height="130" rx="10" fill="#E3B9D3"/><rect x="240" y="70" width="150" height="230" rx="10" fill="#E3B9D3"/><path d="M164 100 L234 140" marker-end="url(#g2aAr)"/><path d="M164 235 L234 215" marker-end="url(#g2aAr)"/><path d="M425 50 L425 320" stroke-dasharray="6 7"/><rect x="460" y="70" width="130" height="42" rx="10" fill="#F0EFFE"/><rect x="680" y="70" width="140" height="42" rx="10" fill="#F0EFFE"/><rect x="692" y="79" width="40" height="24" rx="10" fill="#FFFFFF"/><path d="M594 91 L674 91" marker-end="url(#g2aAr)"/><rect x="460" y="134" width="130" height="42" rx="10" fill="#F0EFFE"/><rect x="680" y="134" width="140" height="42" rx="10" fill="#F0EFFE"/><rect x="692" y="143" width="40" height="24" rx="10" fill="#FFFFFF"/><path d="M594 155 L674 155" marker-end="url(#g2aAr)"/><rect x="460" y="198" width="130" height="42" rx="10" fill="#F0EFFE"/><rect x="680" y="198" width="140" height="42" rx="10" fill="#F0EFFE"/><rect x="692" y="207" width="40" height="24" rx="10" fill="#FFFFFF"/><path d="M594 219 L674 219" marker-end="url(#g2aAr)"/><rect x="460" y="262" width="130" height="42" rx="10" fill="#F0EFFE"/><rect x="680" y="262" width="140" height="42" rx="10" fill="#F0EFFE"/><rect x="692" y="271" width="40" height="24" rx="10" fill="#FFFFFF"/><path d="M594 283 L674 283" marker-end="url(#g2aAr)"/></g><text class="g2aH" x="30" y="34">BEFORE: MOVE THE ROWS</text><text class="g2aH" x="460" y="34">AFTER: COPY THE SMALL TABLE</text><text class="g2aS" x="95" y="105" text-anchor="middle">a few others</text><text class="g2aH" x="95" y="232" text-anchor="middle">C-0001</text><text class="g2aH" x="95" y="252" text-anchor="middle">half the rows</text><text class="g2aH" x="315" y="180" text-anchor="middle">One CPU</text><text class="g2aH" x="315" y="200" text-anchor="middle">everybody waits</text><text class="g2aS" x="525" y="96" text-anchor="middle">piece 1</text><text class="g2aS" x="712" y="96" text-anchor="middle">copy</text><text class="g2aS" x="776" y="96" text-anchor="middle">CPU 1</text><text class="g2aS" x="525" y="160" text-anchor="middle">piece 2</text><text class="g2aS" x="712" y="160" text-anchor="middle">copy</text><text class="g2aS" x="776" y="160" text-anchor="middle">CPU 2</text><text class="g2aS" x="525" y="224" text-anchor="middle">piece 3</text><text class="g2aS" x="712" y="224" text-anchor="middle">copy</text><text class="g2aS" x="776" y="224" text-anchor="middle">CPU 3</text><text class="g2aS" x="525" y="288" text-anchor="middle">piece 4</text><text class="g2aS" x="712" y="288" text-anchor="middle">copy</text><text class="g2aS" x="776" y="288" text-anchor="middle">CPU 4</text><text class="g2aG" x="210" y="346" text-anchor="middle">the biggest customer decides</text><text class="g2aG" x="640" y="346" text-anchor="middle">every CPU has its own price list</text></svg><figcaption>🔍 Click to zoom - send the small table to the big one</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Send the small table to the big one<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>When Spark joins two tables, equal keys have to meet. It can move the rows of both tables, or copy the small table to every worker. The copy is called a <strong>broadcast join</strong>. No order line moves for it, so a huge customer no longer matters.</p><p>Spark does this by itself for tables it expects to be smaller than 10 MB. In 2019 somebody switched it off. The fix is to delete that line.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>The second old setting, and when both tables are big<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Adaptive query execution</strong> lets Spark change its plan while the job runs. It sees the real sizes, joins small pieces together, and can split a piece that is far too big. It has been on by default since Spark 3.2, and in 2019 somebody switched it off too.</p><p>That helps when both tables are too big to copy. If one piece is still too large, engineers <strong>salt</strong> the key: they add a small number to it, so that one customer becomes ten groups, and add those groups up in a second step. It works, but it makes the code harder to read. Try the other two first.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers proof</span><h2>Same total, wrong report?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Every migration reaches this moment: two reports, and one question. Are they the same?</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four checks that two reports match. Counting rows misses every wrong amount. Comparing totals misses money that moved from one row to another. Comparing every row finds the cent and says which row. Breaking the report on purpose proves that the check can fail.">
+<defs><filter id="g2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g2bH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g2bS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g2bG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g2bSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="170" height="90" rx="10" fill="#FFFFFF"/><rect x="230" y="70" width="170" height="90" rx="10" fill="#FFFFFF"/><rect x="430" y="70" width="170" height="90" rx="10" fill="#FFFFFF"/><rect x="650" y="70" width="170" height="90" rx="10" fill="#FBEFF6"/><path d="M203 115 L225 115" marker-end="url(#g2bAr)"/><path d="M403 115 L425 115" marker-end="url(#g2bAr)"/><path d="M604 115 L642 115" marker-end="url(#g2bAr)"/><path d="M115 164 L115 200" stroke-dasharray="5 6"/><path d="M315 164 L315 200" stroke-dasharray="5 6"/><path d="M515 164 L515 200" stroke-dasharray="5 6"/><path d="M735 164 L735 200" stroke-dasharray="5 6"/></g><text class="g2bH" x="30" y="34">FOUR CHECKS, FROM QUICK TO STRICT</text><text class="g2bH" x="115" y="110" text-anchor="middle">Count rows</text><text class="g2bS" x="115" y="132" text-anchor="middle">60,000 = 60,000</text><text class="g2bG" x="115" y="224" text-anchor="middle">misses every</text><text class="g2bG" x="115" y="243" text-anchor="middle">wrong amount</text><text class="g2bH" x="315" y="110" text-anchor="middle">Compare totals</text><text class="g2bS" x="315" y="132" text-anchor="middle">same cents</text><text class="g2bG" x="315" y="224" text-anchor="middle">misses money that</text><text class="g2bG" x="315" y="243" text-anchor="middle">moved between rows</text><text class="g2bH" x="515" y="110" text-anchor="middle">Every row</text><text class="g2bS" x="515" y="132" text-anchor="middle">0 differences</text><text class="g2bG" x="515" y="224" text-anchor="middle">finds the cent, and</text><text class="g2bG" x="515" y="243" text-anchor="middle">says which row</text><text class="g2bH" x="735" y="110" text-anchor="middle">Break it</text><text class="g2bS" x="735" y="132" text-anchor="middle">on purpose</text><text class="g2bG" x="735" y="224" text-anchor="middle">proves that the</text><text class="g2bG" x="735" y="243" text-anchor="middle">check can fail</text></svg><figcaption>🔍 Click to zoom - trust a check after you saw it fail</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Break it once, on purpose<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>A row count and a grand total are quick, and they catch big accidents. They cannot see an amount in the wrong row. So compare every row, in both directions: what is only in the old report, and what is only in the new one.</p><p>Then make a small mistake on purpose. A check that has never failed may be checking nothing at all.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What if the reports are not the same?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Then do not repair the new report yet. Look at a few of the rows first, and ask which side is right. Sometimes the old job was wrong for years. Write down each kind of difference and who accepted it, because somebody will ask again.</p><p>Common reasons are time zones at the end of a month, rounding, empty values, and data that arrived between the two runs. Tonight both reports read the same files, so the last one cannot happen.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers cost</span><h2>Where did the money go?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Without a cluster, you pay only while your job runs. A minute costs about four times as much as on Pellworth's old machine, but you no longer pay for waiting.</p>
+    <div class="cost" id="machineornot"></div>
+    <div class="callout tip"><p><strong>Try this next.</strong> Start with the nightly job. Then run it more and more often, until the machine is cheaper. How busy is the machine at that point?</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Three runs, and no machine to look after</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">You need the project from session 1, with its data and <code>before.json</code>. Copy one box at a time and wait until each run ends. I expect the three runs to cost less than 50 US cents together.</p>
+    <div class="steps"><div class="step"><p><strong>Check your limits.</strong> Open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a> with your personal account. Tonight each run uses 12 CPUs and 1,200 GB of work space for a few minutes. You want at least 12 behind <code>CPUS</code> and at least 1200 behind <code>DISKS_TOTAL_GB</code>.</p><div class="prompt-box good"><span class="label">What may this project use?</span>source ~/pellworth-data/env.sh
+gcloud compute regions describe $REGION --project=$PROJECT_ID \
+  --flatten="quotas[]" --format="table[no-heading](quotas.metric,quotas.limit)" | grep -E "^(CPUS|DISKS_TOTAL_GB) "
+gcloud compute project-info describe --project=$PROJECT_ID \
+  --flatten="quotas[]" --format="table[no-heading](quotas.metric,quotas.limit)" | grep "^CPUS_ALL_REGIONS "</div></div><div class="step"><p><strong>Keep a copy of the old report.</strong> The old job writes over its own report every night. Copy last session's result first, so that you still have something to compare with.</p><div class="prompt-box good"><span class="label">Put the old report aside</span>source ~/pellworth-data/env.sh
+gcloud storage rsync -r gs://$BUCKET/reports/old gs://$BUCKET/reports/before</div></div><div class="step"><p><strong>Save three files.</strong> The first runs a report exactly as it is, and then asks Spark how long each step took. The second is the new report. The third compares two reports row by row.</p><div class="prompt-box good"><span class="label">The wrapper, the new report and the proof</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/timed.py &lt;&lt;'END_OF_FILE'
+"""Run a report exactly as it is, then ask Spark how long each step took. The report itself is not changed."""
+import json
+import runpy
+import sys
+import time
+
+name, bucket = sys.argv[1], sys.argv[2]
+sys.argv = [name, bucket]
+runpy.run_module(name, run_name="__main__")
+
+from pyspark import SparkContext  # noqa: E402  (the report has started Spark by now)
+
+sc = SparkContext.getOrCreate()
+seconds = time.time() - sc.startTime / 1000
+
+
+def ask_spark():
+    """Every step with 4 or more tasks: its typical task, its longest, and the biggest share of rows in one task."""
+    store, steps = sc._jsc.sc().statusStore(), []
+    for sid in range(1000):
+        try:
+            tasks = store.taskList(sid, 0, 100000)
+        except Exception:
+            break
+        took, rows = [], []
+        for i in range(tasks.size()):
+            t = tasks.apply(i)
+            if t.status() == "SUCCESS" and t.taskMetrics().isDefined():
+                m = t.taskMetrics().get()
+                took.append(t.duration().get() / 1000)
+                rows.append(m.inputMetrics().recordsRead() + m.shuffleReadMetrics().recordsRead())
+        if len(took) &gt;= 4 and sum(rows):
+            steps.append({"step": sid, "tasks": len(took), "typical": round(sorted(took)[len(took) // 2], 2),
+                          "longest": round(max(took), 2), "rows": sum(rows), "top_share": round(max(rows) / sum(rows), 3)})
+    return steps
+
+
+try:
+    found = ask_spark()
+except Exception as e:  # the numbers are extra: never fail a good report because of them
+    print("Spark did not share its steps:", type(e).__name__)
+    found = []
+print("TIMED " + json.dumps({"report": name, "seconds": round(seconds, 1), "steps": found}))
+END_OF_FILE
+cat &gt; ~/pellworth-data/new_report.py &lt;&lt;'END_OF_FILE'
+"""Pellworth's nightly sales report, without the two old settings from 2019. Nothing else has changed."""
+import json
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+bucket = sys.argv[1]
+spark = (SparkSession.builder.appName("nightly-report-new")
+         .config("spark.sql.shuffle.partitions", "32")
+         .config("spark.sql.session.timeZone", "UTC")
+         .getOrCreate())
+
+orders = spark.read.parquet(f"{bucket}/raw/order_lines")
+parts = spark.read.parquet(f"{bucket}/raw/parts")
+customers = spark.read.parquet(f"{bucket}/raw/customers")
+
+# Money stays in whole cents, so two correct runs can never differ by a rounding error.
+value = F.expr("quantity * price_cents * (100 - discount_percent) div 100")
+report = (orders.join(parts, "part").join(customers, "customer_id")
+          .withColumn("month", F.date_format("ordered_at", "yyyy-MM"))
+          .groupBy("customer_id", "region", "month")
+          .agg(F.count("*").alias("order_lines"), F.sum(value).alias("value_cents")))
+report.write.mode("overwrite").parquet(f"{bucket}/reports/new")
+
+# The answers, boiled down to a few numbers that must match the old report exactly.
+done = spark.read.parquet(f"{bucket}/reports/new")
+row = done.agg(F.count("*"), F.sum("order_lines"), F.sum("value_cents"),
+               F.sum(F.xxhash64("customer_id", "region", "month", "order_lines", "value_cents").cast("decimal(38,0)"))).first()
+answers = {"rows": row[0], "order_lines": row[1], "value_cents": row[2], "fingerprint": str(row[3])}
+print("ANSWERS " + json.dumps(answers))
+END_OF_FILE
+cat &gt; ~/pellworth-data/prove.py &lt;&lt;'END_OF_FILE'
+"""Compare two reports row by row. Then break one on purpose, to prove that this comparison can fail."""
+import json
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+bucket = sys.argv[1]
+spark = SparkSession.builder.appName("prove").config("spark.sql.shuffle.partitions", "8").getOrCreate()
+before = spark.read.parquet(f"{bucket}/reports/before").cache()
+new = spark.read.parquet(f"{bucket}/reports/new").select(before.columns).cache()
+
+
+def differences(a, b):
+    """Rows that are only in a, plus rows that are only in b. Repeated rows count too."""
+    return a.exceptAll(b).count() + b.exceptAll(a).count()
+
+
+def total(report):
+    return report.agg(F.sum("value_cents")).first()[0]
+
+
+# Take one cent from one row and give it to another. The grand total cannot see this.
+one, two = new.orderBy("customer_id", "month").limit(2).collect()
+is_one = (F.col("customer_id") == one["customer_id"]) &amp; (F.col("month") == one["month"])
+is_two = (F.col("customer_id") == two["customer_id"]) &amp; (F.col("month") == two["month"])
+cents = F.col("value_cents")
+broken = new.withColumn("value_cents", F.when(is_one, cents - 1).when(is_two, cents + 1).otherwise(cents))
+
+proof = {"rows": before.count(), "different": differences(before, new),
+         "broken_total_same": total(broken) == total(before), "broken_different": differences(before, broken)}
+print(f"{proof['rows']:,} rows compared, {proof['different']} differences")
+print("One cent moved on purpose: the grand total is "
+      f"{'the same' if proof['broken_total_same'] else 'not the same'}, and {proof['broken_different']} differences were found")
+print("PROOF " + json.dumps(proof))
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">What changed in the report?</span>diff ~/pellworth-data/old_report.py ~/pellworth-data/new_report.py</div></div><div class="step"><p><strong>Run the old report without a machine.</strong> Same code, nothing fixed. Google finds the machines, runs the job and takes them away again. Expect a minute or more before anything happens. <code>--ttl=30m</code> stops the run after 30 minutes, whatever happens.</p><div class="prompt-box good"><span class="label">Old report, no machine</span>source ~/pellworth-data/env.sh
+gcloud dataproc batches submit pyspark ~/pellworth-data/timed.py \
+  --batch=old-$(date +%H%M%S) --labels=report=old \
+  --region=$REGION --version=2.2 --ttl=30m \
+  --service-account=$SPARK_SA --deps-bucket=gs://$BUCKET --staging-bucket=$BUCKET \
+  --properties=spark.dynamicAllocation.enabled=false,spark.executor.instances=2 \
+  --py-files=~/pellworth-data/old_report.py \
+  -- old_report gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/old-no-machine.log</div></div><div class="step"><p><strong>Run the new report the same way.</strong> Now only the code is different: the two settings from 2019 are gone. Guess first: how many seconds will it save?</p><div class="prompt-box good"><span class="label">New report, no machine</span>source ~/pellworth-data/env.sh
+gcloud dataproc batches submit pyspark ~/pellworth-data/timed.py \
+  --batch=new-$(date +%H%M%S) --labels=report=new \
+  --region=$REGION --version=2.2 --ttl=30m \
+  --service-account=$SPARK_SA --deps-bucket=gs://$BUCKET --staging-bucket=$BUCKET \
+  --properties=spark.dynamicAllocation.enabled=false,spark.executor.instances=2 \
+  --py-files=~/pellworth-data/new_report.py \
+  -- new_report gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/new-no-machine.log</div></div><div class="step"><p><strong>Prove that nothing changed.</strong> This run compares all 60,000 rows of the two reports. Then it moves one cent from one row to another, on purpose. The grand total stays the same, and you see whether the row by row check notices. Two changed rows count as four differences: two old versions and two new ones.</p><div class="prompt-box good"><span class="label">Row by row</span>source ~/pellworth-data/env.sh
+gcloud dataproc batches submit pyspark ~/pellworth-data/prove.py \
+  --batch=prove-$(date +%H%M%S) --labels=report=prove \
+  --region=$REGION --version=2.2 --ttl=30m \
+  --service-account=$SPARK_SA --deps-bucket=gs://$BUCKET --staging-bucket=$BUCKET \
+  --properties=spark.dynamicAllocation.enabled=false,spark.executor.instances=2 \
+  -- gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/prove.log</div></div><div class="step"><p><strong>Fill in the table.</strong> Google writes down what each run used, and this script turns that into dollars. Compare the columns from left to right: first only the machine changes, then only the code.</p><div class="prompt-box good"><span class="label">The before-and-after table</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/after.py &lt;&lt;'END_OF_FILE'
+"""Put the old numbers beside the new ones. Google's own usage record gives the cost. Saves after.json."""
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+if "BUCKET" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+DCU_HOUR, SHUFFLE_GB_HOUR = 0.06, 0.000054795  # dollars in Iowa, standard tier, read on 25 December 2026
+
+
+def saved(log, word):
+    """The last line of a saved run that starts with this word."""
+    try:
+        lines = (LAB / log).read_text().splitlines()
+        return json.loads(next(x for x in reversed(lines) if x.startswith(word + " "))[len(word) + 1:])
+    except (OSError, StopIteration, ValueError):
+        return None
+
+
+def when(text):
+    return datetime.fromisoformat(text[:19])
+
+
+try:
+    before = json.loads((LAB / "before.json").read_text())
+except (OSError, ValueError):
+    sys.exit("before.json is missing. Finish session 1 first")
+if not before.get("answers"):
+    sys.exit("before.json has no answers in it. Run session 1 again, up to timeline.py")
+got = subprocess.run(["gcloud", "dataproc", "batches", "list", f"--region={os.environ['REGION']}",
+                      f"--project={os.environ['PROJECT_ID']}", "--format=json"], capture_output=True, text=True)
+if got.returncode:
+    sys.exit("I could not read your runs. Wait a minute and try again")
+batches = json.loads(got.stdout or "[]")
+
+runs = {}
+for name in ("old", "new"):
+    done = [b for b in batches if b.get("labels", {}).get("report") == name and b["state"] == "SUCCEEDED"]
+    if not done:
+        sys.exit(f"The {name} report has not finished without a machine yet")
+    b = max(done, key=lambda x: x["createTime"])
+    used = b.get("runtimeInfo", {}).get("approximateUsage", {})
+    if not used.get("milliDcuSeconds"):
+        sys.exit("Google has not written down the usage yet. Wait two minutes and run this again")
+    log = f"{name}-no-machine.log"
+    timed, answers = saved(log, "TIMED"), saved(log, "ANSWERS")
+    if not timed or not answers:
+        sys.exit(f"{log} is not complete. Run that report again, with the tee part of the command")
+    started = [h["stateStartTime"] for h in b.get("stateHistory", []) if h["state"] == "RUNNING"]
+    began = min(started) if started else b["createTime"]
+    dollars = (int(used["milliDcuSeconds"]) / 3_600_000 * DCU_HOUR
+               + int(used.get("shuffleStorageGbSeconds", 0)) / 3600 * SHUFFLE_GB_HOUR)
+    big = [s for s in timed["steps"] if s["rows"] &gt; answers["order_lines"] * 0.5]
+    runs[name] = {"seconds": timed["seconds"], "wait": (when(began) - when(b["createTime"])).seconds,
+                  "whole": (when(b["stateTime"]) - when(b["createTime"])).seconds, "dollars": round(dollars, 4),
+                  "uneven": max(big, key=lambda s: s["top_share"], default=None), "answers": answers}
+
+old, new = runs["old"], runs["new"]
+
+
+def line(label, *cells):
+    print(f"{label:&lt;27}" + "".join(f"{c:&gt;17}" for c in cells))
+
+
+def share(run):
+    return f"{run['uneven']['top_share']:.0%}" if run["uneven"] else "not known"
+
+
+def same(run):
+    return "the same" if run["answers"] == before["answers"] else "DIFFERENT"
+
+
+line("", "session 1", "old report", "new report")
+line("", "own machine", "no machine", "no machine")
+line("The job itself", *(f"{r['seconds']:.0f} s" for r in (before, old, new)))
+line("From Enter to finished", "not measured", *(f"{r['whole']} s" for r in (old, new)))
+line("Most rows in one task", f"{before['share']:.0%}", share(old), share(new))
+line("One run", f"${before['run_dollars']:.3f}", *(f"${r['dollars']:.3f}" for r in (old, new)))
+line("A month, one run a night", f"${before['month_dollars']:.0f}", *(f"${r['dollars'] * 30:.2f}" for r in (old, new)))
+line("The answers", "saved", same(old), same(new))
+per_day = before["month_dollars"] * 24 / 730 / new["dollars"]
+print(f"\nSession 1's machine had 4 CPUs. Without a machine you get 12: 8 that work, and 4 that lead.")
+print(f"The machine costs the same as about {per_day:.0f} runs a day of the new report.")
+(LAB / "after.json").write_text(json.dumps({**runs, "runs_a_day": round(per_day)}, indent=2) + "\n")
+print("Saved in after.json")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Before and after</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/after.py</div></div><div class="step"><p><strong>Prove it.</strong> This check only reads. It prints no project IDs, billing IDs or addresses. You want <code>7 of 7 ready</code>.</p><div class="prompt-box good"><span class="label">The check</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/check2.py &lt;&lt;'END_OF_FILE'
+"""Session 2 check. It only reads, and prints no project IDs, billing IDs or addresses."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+if "SPARK_SA" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+project, region, spark_sa = (os.environ[k] for k in ("PROJECT_ID", "REGION", "SPARK_SA"))
+passed = 0
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def report(ok, good, bad, fix):
+    global passed
+    passed += bool(ok)
+    print(f"PASS  {good}" if ok else f"TODO  {bad}\n      {fix}")
+
+
+def saved(name):
+    try:
+        return json.loads((LAB / name).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+info = as_json("projects", "describe", project) or {}
+paid = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)")
+report(info.get("lifecycleState") == "ACTIVE" and paid == "True",
+       "The project is active and billing is linked", "The project or its billing is missing", "Run setup.sh again")
+
+batches = as_json("dataproc", "batches", "list", f"--region={region}", f"--project={project}")
+done = {b.get("labels", {}).get("report") for b in batches or [] if b["state"] == "SUCCEEDED"
+        and b.get("environmentConfig", {}).get("executionConfig", {}).get("serviceAccount") == spark_sa}
+report({"old", "new"} &lt;= done, "Both reports ran without a machine, as Spark's own identity",
+       "Not finished yet: " + ", ".join(sorted({"old", "new"} - done)), "Run that report again")
+
+before, after = saved("before.json"), saved("after.json")
+old, new = after.get("old") or {}, after.get("new") or {}
+answers = before.get("answers")
+report(answers and old.get("answers") == answers and new.get("answers") == answers,
+       "All three runs give the same totals and the same fingerprint",
+       "The answers are missing, or they are not the same", "Run after.py, and read its last table line")
+
+try:
+    lines = (LAB / "prove.log").read_text().splitlines()
+    proof = json.loads(next(x for x in reversed(lines) if x.startswith("PROOF "))[6:])
+except (OSError, StopIteration, ValueError):
+    proof = {}
+report(proof.get("rows") and proof["rows"] == (answers or {}).get("rows") and proof["different"] == 0,
+       f"Row by row, all {proof.get('rows', 0):,} rows are the same", "The row by row comparison is missing or found differences",
+       "Run prove.py again")
+report(proof.get("broken_total_same") is True and proof.get("broken_different", 0) &gt; 0,
+       "The comparison noticed one cent in the wrong place, although the total was right",
+       "The planted mistake was not found", "Run prove.py again")
+
+uneven = [(r.get("uneven") or {}).get("top_share") for r in (old, new)]
+report(None not in uneven and uneven[1] &lt; 0.3 &lt; uneven[0], "No task has to read half of the rows any more",
+       "I cannot see that the slow step is gone", "Run after.py again, and look at the line about rows")
+
+clusters = as_json("dataproc", "clusters", "list", f"--region={region}", f"--project={project}")
+busy = None if batches is None else [b for b in batches if b["state"] in ("PENDING", "RUNNING", "CANCELLING")]
+report(clusters == [] and busy == [], "No cluster exists and nothing is running, so nothing charges you by the hour",
+       "I could not read your clusters and runs" if clusters is None or busy is None
+       else f"Still there: {len(clusters)} clusters, {len(busy)} runs", "Wait until your runs end, delete any cluster, and check again")
+
+print(f"\n{passed} of 7 ready")
+if after:
+    print("\nYour before and after, safe to share:")
+    print(f"  Job time: {before['seconds']:.0f} s on a machine, then {old['seconds']:.0f} s and {new['seconds']:.0f} s without one")
+    print(f"  One run: ${before['run_dollars']:.3f}, then ${old['dollars']:.3f} and ${new['dollars']:.3f}")
+    print(f"  A month: ${before['month_dollars']:.0f}, then ${old['dollars'] * 30:.2f} and ${new['dollars'] * 30:.2f}")
+    print(f"  Waiting for the start: {old['wait']} s and {new['wait']} s")
+    print(f"  The machine costs the same as {after['runs_a_day']} runs a day")
+sys.exit(passed != 7)
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Check everything</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/check2.py</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> If Google mentions a quota, or your limit in step 1 is too low, stop there and note the number: a paid account can ask for more on the quotas page of the console. If a run fails, wait two minutes and send the same box again; it gets a new name each time. If <code>after.py</code> says that the usage is not written down yet, wait two minutes too. If the line about rows says <code>not known</code>, Spark did not share its steps, and one of the seven checks stays open; the times, costs and answers are still good. Before you share a run's output, remove your project ID.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 3</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Split the credit.</strong> Look at your table. How much time did the change of machine save, and how much did the change of code? Remember that you also got more CPUs.</li>
+      <li><strong>Write to the finance manager.</strong> In three sentences: what changed, how you know the numbers are the same, and what it costs now. Leave out every Spark word.</li>
+      <li><strong>Look for your own 2019.</strong> Think of a system you know. Which setting does everybody leave alone, because nobody remembers why it is there?</li>
+      <li><strong>Leave the project.</strong> Nothing is running. You pay only for a little storage, a few US cents a month.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · A job joins 50 million orders with a list of 2,000 parts. One part is in half of the orders. What do you try first?</p><button class="qopt" type="button">A · Double the number of machines</button><button class="qopt" type="button">B · Cut the orders into more pieces</button><button class="qopt" type="button">C · Copy the parts list to every CPU</button><button class="qopt" type="button">D · Remove the popular part</button><p class="qwhy">The list is small, so every CPU can hold a copy. Then no order line has to move, and it no longer matters how popular one part is.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">2 · Old and new report have the same number of rows and the same grand total. What do you know?</p><button class="qopt" type="button">A · The reports are the same</button><button class="qopt" type="button">B · Amounts may still sit in the wrong rows</button><button class="qopt" type="button">C · The new report is faster</button><button class="qopt" type="button">D · The old report was wrong</button><p class="qwhy">You saw it tonight: one cent moved between two rows, and the total did not change. Only a comparison of every row finds it.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A job runs for 20 minutes, every 30 minutes, all day. Which is probably cheaper?</p><button class="qopt" type="button">A · Paying for each run, always</button><button class="qopt" type="button">B · They cost the same</button><button class="qopt" type="button">C · Whichever starts faster</button><button class="qopt" type="button">D · One machine that stays on</button><p class="qwhy">The machine would work about two thirds of the time. Paying for each run costs more per minute, so it wins only when a machine would mostly wait. With tonight's prices the line is near one fifth of the day.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Running Spark without a cluster</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/serverless-overview">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Settings for a run without a cluster</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/spark-properties-serverless">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Adding and removing workers</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/autoscaling-serverless">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Runtime 2.2, with Spark 3.5.3</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/versions/spark-runtime-2.2">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What Google records about a run</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/reference/rest/v1/projects.locations.batches">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Prices for Managed Service for Apache Spark</span><span class="note"><a href="https://cloud.google.com/products/managed-service-for-apache-spark/pricing">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Joins and adaptive query execution</span><span class="note"><a href="https://spark.apache.org/docs/3.5.3/sql-performance-tuning.html">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company, its customers and all 50 million rows are invented</span></div></div>
+    <p>Helps with the Professional Data Engineer exam: section 1.4 on checking a migration, 2.2 on Spark, and 5.1 on choosing between clusters that stay on and clusters for one job.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Broadcast join</b><span>Copy the small table to every CPU. The big one stays where it is.</span></div><div class="cheat-item"><b>Serverless</b><span>Google brings the machines for one run. You pay while it lasts.</span></div><div class="cheat-item"><b>Fair test</b><span>Change one thing at a time: first the machine, then the code.</span></div><div class="cheat-item"><b>Proof</b><span>Compare every row, then break one on purpose.</span></div><div class="cheat-item"><b>When a machine wins</b><span>When it would work more than about a fifth of the day.</span></div><div class="cheat-item"><b>Every new terminal</b><span>source ~/pellworth-data/env.sh</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The job is fast, and no machine waits for it. But its data can be read only by people who know Spark. In session 3 you write one table that Spark and BigQuery can both read, and ask when Spark is still worth it.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/machine-or-not.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six hands-on sessions in your own Google Cloud account. Move an old nightly Spark job, prove that the answers match, share one table, hide the customers, and let an agent ask questions.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Data Cloud for Agents - learn with phoebe">
+<meta property="og:description" content="Six hands-on sessions in your own Google Cloud account. Move an old nightly Spark job, prove that the answers match, share one table, hide the customers, and let an agent ask questions.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Data Cloud for Agents with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.14); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: #fff; padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Google Data Cloud with Phoebe</div>
+    <h1>Move the old job, then <span class="accent">let an agent ask</span></h1>
+    <p class="sub">Six sessions in your own Google Cloud account. You take a nightly job off a machine that never stops, and prove that the answers are the same. Then you make its data shared, safe and clear enough for an agent. Every lab ends with a script that checks your work.</p>
+    <div class="stats-row">
+      <div class="stat"><b>6</b><span>sessions</span></div>
+      <div class="stat"><b>45</b><span>minutes each, plus waiting</span></div>
+      <div class="stat"><b>50M</b><span>rows in the old job</span></div>
+      <div class="stat"><b>12</b><span>questions for the agent</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="build">
+    <div class="paths">
+      <h2>What you build</h2>
+      <p class="plede">Pellworth Parts, a constructed example, sells spare parts. One old job adds up its sales every night, on a machine that is paid for all day. You move the job, share its table, and hide the customers. At the end, the sales team can ask an agent in plain words.</p>
+    </div>
+    <figure class="zoomable"><svg viewBox="0 0 850 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An old machine runs the nightly job; in session 1 you write its numbers down. In session 2 Spark does the same job without a machine. In session 3 Spark writes one shared table of 50 million rows, and BigQuery reads it without a copy. In session 4 a shop sells the last parts from a database of its own. In session 5 safe tables hide the customers. In session 6 an agent reads the safe tables, and a catalog tells it what the words mean.">
+<defs><filter id="homeSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="homeAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.homeH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .homeS { font: 400 12px Inter, sans-serif; fill: #65505F; } .homeG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#homeSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="38" width="170" height="70" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="18" y="172" width="170" height="70" rx="10" fill="#FBEFF6"/><rect x="270" y="160" width="190" height="94" rx="10" fill="#F0EFFE"/><rect x="270" y="38" width="190" height="70" rx="10" fill="#FFFFFF"/><rect x="540" y="172" width="130" height="70" rx="10" fill="#FBEFF6"/><rect x="720" y="172" width="118" height="70" rx="10" fill="#E3B9D3"/><rect x="540" y="290" width="130" height="60" rx="10" fill="#FFFFFF"/><path d="M103 112 L103 166" marker-end="url(#homeAr)"/><path d="M192 207 L264 207" marker-end="url(#homeAr)"/><path d="M365 156 L365 114" marker-end="url(#homeAr)"/><path d="M464 207 L534 207" marker-end="url(#homeAr)"/><path d="M716 207 L676 207" marker-end="url(#homeAr)"/><path d="M716 238 L674 290" marker-end="url(#homeAr)"/></g><text class="homeH" x="103" y="69" text-anchor="middle">Old machine</text><text class="homeS" x="103" y="88" text-anchor="middle">session 1: write it down</text><text class="homeH" x="103" y="203" text-anchor="middle">Spark, no machine</text><text class="homeS" x="103" y="222" text-anchor="middle">session 2: same answers</text><text class="homeH" x="365" y="198" text-anchor="middle">One shared table</text><text class="homeS" x="365" y="217" text-anchor="middle">session 3: Spark writes</text><text class="homeH" x="365" y="69" text-anchor="middle">BigQuery</text><text class="homeS" x="365" y="88" text-anchor="middle">session 3: reads, no copy</text><text class="homeH" x="605" y="203" text-anchor="middle">Safe tables</text><text class="homeS" x="605" y="222" text-anchor="middle">session 5</text><text class="homeH" x="779" y="203" text-anchor="middle">Agent</text><text class="homeS" x="779" y="222" text-anchor="middle">session 6</text><text class="homeH" x="605" y="316" text-anchor="middle">Catalog</text><text class="homeS" x="605" y="335" text-anchor="middle">session 6: meaning</text><text class="homeS" x="365" y="238" text-anchor="middle">50 million rows</text><g filter="url(#homeSk)" stroke="#2A1524" stroke-width="2" fill="none"><rect x="540" y="38" width="298" height="70" rx="10" fill="#FFFFFF"/></g><text class="homeH" x="689" y="69" text-anchor="middle">The shop's own database</text><text class="homeS" x="689" y="88" text-anchor="middle">session 4: 20 buyers, 5 parts</text></svg><figcaption>🔍 Click to zoom - the finished system, and the session that adds each piece</figcaption></figure>
+  </section>
+
+  <section class="section" id="sessions">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions</h2>
+      <p class="plede">Take them in order. Each lab starts from the project you left in the one before.</p>
+    </div>
+    <div class="course-grid">
+      <a class="course-card" href="courses/01-write-down-the-old-numbers.html" style="--diff:#FBBF24">
+        <span class="cicon">📏</span>
+        <span class="cnum">Session 1 · building up</span>
+        <h3>Write down the old numbers</h3>
+        <p>Run an old nightly job on 50 million rows, find the step that holds it up, and save its time, cost and answers.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span><span class="pill light">Spark on a cluster</span></span>
+      </a>
+      <a class="course-card" href="courses/02-turn-the-machine-off.html" style="--diff:#FBBF24">
+        <span class="cicon">🔌</span>
+        <span class="cnum">Session 2 · building up</span>
+        <h3>Turn the machine off</h3>
+        <p>Repair the slow step, run the job without a cluster, and prove row by row that the answers are the same.</p>
+        <span class="meta"><span class="pill light">Serverless Spark</span></span>
+      </a>
+      <a class="course-card" href="courses/03-one-table-two-engines.html" style="--diff:#FBBF24">
+        <span class="cicon">🧊</span>
+        <span class="cnum">Session 3 · building up</span>
+        <h3>One table, two engines</h3>
+        <p>Write one Iceberg table with Spark, read it from BigQuery without a copy, and ask when Spark is still worth it.</p>
+        <span class="meta"><span class="pill light">Lakehouse</span></span>
+      </a>
+      <a class="course-card" href="courses/04-who-gets-the-last-part.html" style="--diff:#FBBF24">
+        <span class="cicon">🔩</span>
+        <span class="cnum">Session 4 · building up</span>
+        <h3>Who gets the last part?</h3>
+        <p>Send 20 buyers after 5 parts in AlloyDB and Spanner, repair the code that oversells, and choose a database.</p>
+        <span class="meta"><span class="pill light">Databases</span></span>
+      </a>
+      <a class="course-card" href="courses/05-hide-the-customer-keep-the-pattern.html" style="--diff:#FBBF24">
+        <span class="cicon">🕶️</span>
+        <span class="cnum">Session 5 · building up</span>
+        <h3>Hide the customer, keep the pattern</h3>
+        <p>Take the people out of a customer table, check that the answers stay the same, then try to find somebody anyway.</p>
+        <span class="meta"><span class="pill light">Privacy</span></span>
+      </a>
+      <a class="course-card" href="courses/06-tell-the-agent-what-it-means.html" style="--diff:#FBBF24">
+        <span class="cicon">📖</span>
+        <span class="cnum">Session 6 · building up</span>
+        <h3>Tell the agent what it means</h3>
+        <p>Ask an agent 12 questions, explain your words in a catalog, ask again, and shut the project down.</p>
+        <span class="meta"><span class="pill light">Knowledge Catalog</span></span>
+      </a>
+    </div>
+    <div class="diff-legend"><span><i style="background:#FBBF24"></i>building up</span></div>
+  </section>
+
+  <section class="section" id="before">
+    <div class="paths" style="margin-top:0">
+      <h2>Before you start</h2>
+    </div>
+    <div class="callout win"><p><strong>This uses real money, in small amounts.</strong> I expect the six labs together to cost less than 3 US dollars if you run each once and delete the machine at the end of session 1. A budget alert sends you an email, but it does not stop the spending. Session 6 ends by shutting the whole project down. A Google AI Pro plan does not pay for this: it is billed to your Google Cloud account.</p></div>
+    <div class="callout tip"><p><strong>What you need.</strong> A personal Google account, a paid Google Cloud billing account, and a browser. A free trial account may not allow enough CPUs for session 2. Everything runs in Cloud Shell, so there is nothing to install. Use a personal account, not your employer's.</p></div>
+    <div class="callout tip"><p><strong>What helps.</strong> Read a little Python and SQL. You copy the code, so you do not need to write any from memory. If projects and permissions are new to you, start with <a href="https://phoebefu6.github.io/learn-google-cloud-engineer-with-phoebe/">Google Cloud Engineer: Hands-On</a>. If you have never called Gemini from code, <a href="https://phoebefu6.github.io/learn-gemini-for-builders-with-phoebe/">Gemini for Builders</a> helps with session 6.</p></div>
+    <div class="callout tip"><p><strong>Names and prices change.</strong> Google renamed several data products in 2026. Prices, names and measurements are from 25 December 2026, so check them before you build something real.</p></div>
+  </section>
+
+  <section class="section" id="paths">
+    <div class="paths" style="margin-top:0">
+      <h2>Choose your path</h2>
+      <p class="plede">The labs build on each other. If you only want to read, start anywhere.</p>
+      <div class="path"><b>🛠️ Do every lab</b><a class="pstep" href="courses/01-write-down-the-old-numbers.html">1</a><span class="parr">→</span><a class="pstep" href="courses/02-turn-the-machine-off.html">2</a><span class="parr">→</span><a class="pstep" href="courses/03-one-table-two-engines.html">3</a><span class="parr">→</span><a class="pstep" href="courses/04-who-gets-the-last-part.html">4</a><span class="parr">→</span><a class="pstep" href="courses/05-hide-the-customer-keep-the-pattern.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-tell-the-agent-what-it-means.html">6</a></div>
+      <div class="path"><b>📖 Read about moving a job</b><a class="pstep" href="courses/01-write-down-the-old-numbers.html">1</a><span class="parr">→</span><a class="pstep" href="courses/02-turn-the-machine-off.html">2</a><span class="parr">→</span><a class="pstep" href="courses/03-one-table-two-engines.html">3</a></div>
+      <div class="path"><b>📖 Read about data for agents</b><a class="pstep" href="courses/04-who-gets-the-last-part.html">4</a><span class="parr">→</span><a class="pstep" href="courses/05-hide-the-customer-keep-the-pattern.html">5</a><span class="parr">→</span><a class="pstep" href="courses/06-tell-the-agent-what-it-means.html">6</a></div>
+    </div>
+  </section>
+
+  <section class="section mm-section" id="map">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">The whole course at a glance. Hover over a session to see its ideas, and click any box to go there.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {"title": "Data Cloud\nfor Agents", "centerColor": "#5E1D48", "sessions": [{"label": "The old\nnumbers", "href": "courses/01-write-down-the-old-numbers.html", "color": "#FBBF24", "concepts": [{"label": "How Spark shares out work", "href": "courses/01-write-down-the-old-numbers.html#part-1"}, {"label": "Three numbers first", "href": "courses/01-write-down-the-old-numbers.html#part-2"}, {"label": "Why is it still running?", "href": "courses/01-write-down-the-old-numbers.html#part-3"}]}, {"label": "Turn the\nmachine off", "href": "courses/02-turn-the-machine-off.html", "color": "#FBBF24", "concepts": [{"label": "Fix the slow step", "href": "courses/02-turn-the-machine-off.html#part-1"}, {"label": "Same total, wrong report?", "href": "courses/02-turn-the-machine-off.html#part-2"}, {"label": "Where did the money go?", "href": "courses/02-turn-the-machine-off.html#part-3"}]}, {"label": "One table,\ntwo engines", "href": "courses/03-one-table-two-engines.html", "color": "#FBBF24", "concepts": [{"label": "A table is a list of files", "href": "courses/03-one-table-two-engines.html#part-1"}, {"label": "What does the reader see?", "href": "courses/03-one-table-two-engines.html#part-2"}, {"label": "When is Spark worth it?", "href": "courses/03-one-table-two-engines.html#part-3"}]}, {"label": "Who gets the\nlast part?", "href": "courses/04-who-gets-the-last-part.html", "color": "#FBBF24", "concepts": [{"label": "Looking and buying", "href": "courses/04-who-gets-the-last-part.html#part-1"}, {"label": "Who gets the last part?", "href": "courses/04-who-gets-the-last-part.html#part-2"}, {"label": "One machine, or many", "href": "courses/04-who-gets-the-last-part.html#part-3"}]}, {"label": "Hide the\ncustomer", "href": "courses/05-hide-the-customer-keep-the-pattern.html", "color": "#FBBF24", "concepts": [{"label": "Six ways to hide a detail", "href": "courses/05-hide-the-customer-keep-the-pattern.html#part-1"}, {"label": "How many people fit?", "href": "courses/05-hide-the-customer-keep-the-pattern.html#part-2"}, {"label": "Hide first, then share", "href": "courses/05-hide-the-customer-keep-the-pattern.html#part-3"}]}, {"label": "What it\nmeans", "href": "courses/06-tell-the-agent-what-it-means.html", "color": "#FBBF24", "concepts": [{"label": "The table does not say", "href": "courses/06-tell-the-agent-what-it-means.html#part-1"}, {"label": "One question, many answers", "href": "courses/06-tell-the-agent-what-it-means.html#part-2"}, {"label": "An identity, not a promise", "href": "courses/06-tell-the-agent-what-it-means.html#part-3"}]}]};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

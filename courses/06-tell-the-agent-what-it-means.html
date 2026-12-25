@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. An agent answers 12 questions about sales, first without a catalog and then with one. Then shut the whole project down.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Tell the agent what it means - learn google data cloud with phoebe">
+<meta property="og:description" content="Session 6 of 6. An agent answers 12 questions about sales, first without a catalog and then with one. Then shut the whole project down.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/courses/06-tell-the-agent-what-it-means.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · Tell the agent what it means - learn google data cloud with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-data-cloud-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Data Cloud for Agents · Session 6 of 6</div>
+    <h1>Tell the agent <span class="accent">what it means</span></h1>
+    <p class="sub">Ask an agent 12 questions about sales. Then explain your words in one place, and ask the same 12 again.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Builders who finished session 5</span>
+      <span class="chip audience">Needs the safe tables from session 5</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Meaning and access</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: 12 questions, twice</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong>, our constructed example, has tables that are fast, shared and safe. Now the sales team wants to ask questions in plain words.</p>
+    <p>At the first demo, somebody asked for sales in the second quarter. The agent answered in four seconds, with a clear number. It used April to June. At Pellworth, the year starts in December. Nobody in the room noticed, and the number went into a presentation.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> An agent with its own identity, a catalog that explains your words, a score before and after, and a project that is properly closed.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers meaning</span><h2>The table does not say</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">A new colleague asks what a word means. An agent may simply choose a meaning, and write a perfect query for it.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four words, what an agent may guess, and what Pellworth means. Second quarter: April to June, or March to May; it is March to May, because the business year starts in December. value_cents: before or after the discount; it is after. Key account: a big customer, or one who bought for more than 5,500,000 dollars. Orders: the same as order lines, or not in these tables at all.">
+<defs><filter id="g6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g6aH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g6aS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g6aG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g6aSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="52" width="200" height="46" rx="10" fill="#FFFFFF"/><rect x="320" y="52" width="210" height="46" rx="10" fill="#FFFFFF"/><rect x="620" y="52" width="200" height="46" rx="10" fill="#E3B9D3"/><path d="M234 75 L314 75" marker-end="url(#g6aAr)"/><path d="M534 75 L614 75" marker-end="url(#g6aAr)"/><rect x="30" y="118" width="200" height="46" rx="10" fill="#FFFFFF"/><rect x="320" y="118" width="210" height="46" rx="10" fill="#FFFFFF"/><rect x="620" y="118" width="200" height="46" rx="10" fill="#E3B9D3"/><path d="M234 141 L314 141" marker-end="url(#g6aAr)"/><path d="M534 141 L614 141" marker-end="url(#g6aAr)"/><rect x="30" y="184" width="200" height="46" rx="10" fill="#FFFFFF"/><rect x="320" y="184" width="210" height="46" rx="10" fill="#FFFFFF"/><rect x="620" y="184" width="200" height="46" rx="10" fill="#E3B9D3"/><path d="M234 207 L314 207" marker-end="url(#g6aAr)"/><path d="M534 207 L614 207" marker-end="url(#g6aAr)"/><rect x="30" y="250" width="200" height="46" rx="10" fill="#FFFFFF"/><rect x="320" y="250" width="210" height="46" rx="10" fill="#FFFFFF"/><rect x="620" y="250" width="200" height="46" rx="10" fill="#E3B9D3"/><path d="M234 273 L314 273" marker-end="url(#g6aAr)"/><path d="M534 273 L614 273" marker-end="url(#g6aAr)"/></g><text class="g6aH" x="30" y="34">A WORD</text><text class="g6aH" x="320" y="34">WHAT AN AGENT MAY GUESS</text><text class="g6aH" x="620" y="34">WHAT PELLWORTH MEANS</text><text class="g6aH" x="130" y="80" text-anchor="middle">second quarter</text><text class="g6aS" x="425" y="80" text-anchor="middle">April to June?</text><text class="g6aH" x="720" y="80" text-anchor="middle">March to May</text><text class="g6aH" x="130" y="146" text-anchor="middle">value_cents</text><text class="g6aS" x="425" y="146" text-anchor="middle">before the discount?</text><text class="g6aH" x="720" y="146" text-anchor="middle">after the discount</text><text class="g6aH" x="130" y="212" text-anchor="middle">key account</text><text class="g6aS" x="425" y="212" text-anchor="middle">a big customer?</text><text class="g6aH" x="720" y="212" text-anchor="middle">over 5,500,000 dollars</text><text class="g6aH" x="130" y="278" text-anchor="middle">orders</text><text class="g6aS" x="425" y="278" text-anchor="middle">the same as order lines?</text><text class="g6aH" x="720" y="278" text-anchor="middle">not in these tables</text></svg><figcaption>🔍 Click to zoom - the table has the numbers, but not the meaning</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Three kinds of answers<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p>An answer can be <strong>right</strong>. It can be <strong>no</strong>, when the agent says what is missing. Or it can be <strong>wrong and look right</strong>. The last kind is the expensive one, because nobody checks it.</p><p>So tonight we count all three. Two of the 12 questions cannot be answered from these tables at all. For them, the right answer is no.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What is a catalog?<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Google's <strong>Knowledge Catalog</strong> had the name Dataplex Universal Catalog until April 2026. The commands still say <code>dataplex</code>. It finds your BigQuery tables by itself, with their columns and types. You add what it cannot find: descriptions, rules and owners.</p><p>One call, <code>lookupContext</code>, returns what the catalog knows about a table, as text that is ready for an agent. It also checks permissions: an agent without access to a table gets nothing about it.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers unclear questions</span><h2>One question, many answers</h2><span class="tag concept">4 min live</span></div>
+    <p class="lede">What did customers in the Straits area buy in the second quarter? Write one line at a time in the catalog, and see how many answers are left.</p>
+    <div class="cost" id="onequestion"></div>
+    <div class="callout tip"><p><strong>Try this next.</strong> Write only one line. Which one brings the lowest and the highest answer closest together? If you have time for one line, write that one.</p></div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers access for agents</span><h2>An identity, not a promise</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You own the project, so you may read everything. The agent must not work with your permissions.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The path of a question. The sales team asks the agent. The agent has its own identity. It reads the meaning of words in the catalog, and the numbers in the safe tables. The way to the lake is blocked.">
+<defs><filter id="g6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g6bH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g6bS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g6bG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g6bSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="120" width="170" height="74" rx="10" fill="#FFFFFF"/><rect x="300" y="120" width="200" height="74" rx="10" fill="#F0EFFE"/><rect x="620" y="30" width="200" height="70" rx="10" fill="#E3B9D3"/><rect x="620" y="130" width="200" height="70" rx="10" fill="#FBEFF6"/><rect x="620" y="230" width="200" height="70" rx="10" fill="#FFFFFF"/><path d="M204 157 L294 157" marker-end="url(#g6bAr)"/><path d="M504 142 L614 72" marker-end="url(#g6bAr)"/><path d="M504 160 L614 164" marker-end="url(#g6bAr)"/><path d="M504 176 L574 226"/><path d="M588 218 L562 246" stroke-width="5"/></g><text class="g6bH" x="115" y="152" text-anchor="middle">a question</text><text class="g6bS" x="115" y="174" text-anchor="middle">from the sales team</text><text class="g6bH" x="400" y="152" text-anchor="middle">the agent</text><text class="g6bS" x="400" y="174" text-anchor="middle">with its own identity</text><text class="g6bH" x="720" y="60" text-anchor="middle">catalog</text><text class="g6bH" x="720" y="82" text-anchor="middle">what words mean</text><text class="g6bH" x="720" y="160" text-anchor="middle">safe tables</text><text class="g6bS" x="720" y="182" text-anchor="middle">read only</text><text class="g6bH" x="720" y="260" text-anchor="middle">the lake</text><text class="g6bS" x="720" y="282" text-anchor="middle">no entry</text></svg><figcaption>🔍 Click to zoom - BigQuery decides what the agent sees, not the prompt</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Permissions first, then the prompt<span class="mini">4 min</span><span class="caret">▶</span></summary><div class="body"><p>The agent gets its own account. It may start queries, read the catalog, and read one data set: the safe tables. It has no key to the lake. At the start of each run, the script knocks at the lake to prove it.</p><p>Every query also has a limit. If it would read more than 1 GB, BigQuery refuses it, and it costs nothing.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>What a catalog cannot do<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>It can be wrong.</strong> If the line says 1 January, every agent will be wrong in the same way. Give each line an owner.</p><p><strong>It does not force the model.</strong> The text is good advice, not a rule. A model can still read past it, so keep the answer key and run it again after each change.</p><p><strong>12 questions are few.</strong> They can show a large difference, but not a small one. For a real project, collect the questions that people really ask. And I wrote these questions and these lines myself, so they fit together well. Your own first try will be harder.</p></div></details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>12 questions, without and with a catalog</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">You need the safe tables from session 5. Copy one box at a time, in this order. I expect Gemini to cost less than 20 US cents for the whole evening. Its price doubles on 1 January 2027. The catalog and the queries stay within Google's free amounts.</p>
+    <div class="steps"><div class="step"><p><strong>Give the agent an identity.</strong> Open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a> with your personal account. The agent gets its own account, and one open door: the safe tables from session 5.</p><div class="prompt-box good"><span class="label">The agent's identity</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/setup6.sh &lt;&lt;'END_OF_FILE'
+#!/bin/bash
+# Gives the agent an identity of its own. It may read the safe tables, and nothing else. Safe to run again.
+source ~/pellworth-data/env.sh || exit 1
+cd ~/pellworth-data || exit 1
+LOG=~/pellworth-data/setup6.log; : &gt; "$LOG"
+stop() { echo; echo "STOPPED: $1"; echo "Fix that, then run this script again. Details are in $LOG"; exit 1; }
+try() { # try TIMES COMMAND...: new permissions and products need a moment, so ask again before giving up
+  local n=$1 i; shift
+  for ((i = 1; i &lt;= n; i++)); do "$@" &gt;&gt; "$LOG" 2&gt;&amp;1 &amp;&amp; return 0; [ "$i" -lt "$n" ] &amp;&amp; sleep 10; done
+  return 1
+}
+P="--project=$PROJECT_ID"; AGENT="pellworth-agent@$PROJECT_ID.iam.gserviceaccount.com"
+
+echo "1 of 4  Switch on the catalog and Gemini"
+try 3 gcloud services enable dataplex.googleapis.com aiplatform.googleapis.com iamcredentials.googleapis.com $P \
+  || stop "The products were not switched on"
+
+echo "2 of 4  Google's Python library for Gemini"
+GENAI=3.12.0
+have_lib() { .venv/bin/python -c "from importlib.metadata import version as v; assert v('google-genai') == '$GENAI'"; }
+get_lib() { have_lib || { python3 -m venv .venv &amp;&amp; .venv/bin/pip install -q "google-genai==$GENAI" &amp;&amp; have_lib; }; }
+try 2 get_lib || stop "The Python library was not installed"
+
+echo "3 of 4  An identity for the agent"
+make_agent() {
+  gcloud iam service-accounts describe "$AGENT" $P || gcloud iam service-accounts create pellworth-agent \
+    --display-name="Answers questions about sales" $P
+}
+try 6 make_agent || stop "The agent's identity was not created"
+for role in roles/bigquery.jobUser roles/dataplex.catalogViewer; do
+  try 12 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$AGENT" --role="$role" \
+    --condition=None --format=none || stop "The agent did not get $role"
+done
+try 6 gcloud iam service-accounts add-iam-policy-binding "$AGENT" $P --member="user:$(gcloud config get-value account 2&gt;/dev/null)" \
+  --role=roles/iam.serviceAccountTokenCreator --format=none || stop "You may not act as the agent yet"
+
+echo "4 of 4  Open one door: the safe tables"
+open_door() {
+  python3 safe.py "GRANT \`roles/bigquery.dataViewer\` ON SCHEMA \`$PROJECT_ID.pellworth_safe\` TO 'serviceAccount:$AGENT'"
+}
+try 6 open_door || stop "The agent may not read the safe tables yet"
+act_as_agent() { gcloud auth print-access-token --impersonate-service-account="$AGENT" &gt; /dev/null; }
+try 30 act_as_agent || stop "You may not act as the agent yet"
+echo; echo "READY. The agent can read two tables"
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Run on its own</span>bash ~/pellworth-data/setup6.sh</div></div><div class="step"><p><strong>Write down what words mean.</strong> Save this file, but do not run it yet. Read <code>RULES</code>: these are the things that everybody at Pellworth knows, and no table says.</p><div class="prompt-box good"><span class="label">What Pellworth means</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/meaning.py &lt;&lt;'END_OF_FILE'
+"""Writes down what Pellworth's words mean, in the catalog, right beside the tables."""
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+from safe import HERE, PROJECT, REGION, rows, token
+
+own = rows("SELECT customer FROM `SAFE.monthly_sales` GROUP BY customer ORDER BY SUM(value_cents) DESC LIMIT 1")[0]["customer"]
+
+# What everybody at Pellworth knows, and no table says. Add your own lines here.
+RULES = f"""
+- Business year: it starts on 1 December. The first quarter is December to February.
+- Flood season: October, November and December.
+- Straits area: the regions Singapore, Johor and Batam together.
+- Own shops: the customer '{own}' is not a real customer. It is Pellworth's own shops.
+- Outside sales: all sales, without our own shops. Total sales include our own shops.
+- Key account: a customer who bought for more than 5,500,000 dollars in all months together. Our own shops never count.
+- Senior customer: born before 1970.
+- Orders: these tables count order lines, not orders. One order can have many lines, so the number of orders is unknown.
+- Dates of one customer: signed_up and first_order are moved by up to 30 days, to protect people.
+  The days between them are right. The dates themselves are not, so never answer a question about one exact date.
+"""
+TABLES = {
+    "monthly_sales": ("Sales per customer and month. One row is one customer in one month.", {
+        "customer": "A token for one customer. It joins with contacts.",
+        "month": "Year and month as text, such as 2026-06.",
+        "order_lines": "How many order lines. This is not the number of orders.",
+        "value_cents": "Sales after the discount, in cents. Divide by 100 for dollars."}),
+    "contacts": ("One row per customer, without names, emails or addresses.", {
+        "customer": "A token for one customer. It joins with monthly_sales.",
+        "birth_decade": "The decade in which the contact person was born, such as 1980s.",
+        "region": "Singapore, Johor, Batam, Rayong or Haiphong.",
+        "phone": "Masked. Only the last two digits are real.",
+        "signed_up": "Moved by up to 30 days. Not a real date.",
+        "first_order": "Moved by the same number of days as signed_up. Not a real date.",
+        "notes": "Free text from phone calls. Personal details are replaced by labels."}),
+}
+
+
+def entry(table):
+    return (f"projects/{PROJECT}/locations/{REGION}/entryGroups/@bigquery/entries/bigquery.googleapis.com/"
+            f"projects/{PROJECT}/datasets/pellworth_safe/tables/{table}")
+
+
+def catalog(method, path, body, access=token, tries=1):
+    """One call to Knowledge Catalog. A new table can need a few minutes to appear there."""
+    for attempt in range(tries):
+        headers = {"Authorization": f"Bearer {access}", "Content-Type": "application/json"}
+        if access == token:  # you are a person, so say which project asks. The agent belongs to one already.
+            headers["x-goog-user-project"] = PROJECT
+        request = urllib.request.Request(f"https://dataplex.googleapis.com/v1/{path}", method=method, data=json.dumps(body).encode(),
+                                         headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            why = e.read().decode(errors="replace").replace(PROJECT, "PROJECT")
+            if e.code not in (403, 404, 429, 500, 503) or attempt == tries - 1:
+                sys.exit(f"The catalog said no ({e.code}): {why[:400]}")
+            time.sleep(15)
+
+
+def knows(text, line):
+    """Is this line in the text? Only letters and digits count, because the catalog may change signs and line breaks."""
+    def bare(s):
+        return re.sub(r"[^a-z0-9]", "", s.replace("\\n", " ").lower())
+    return bare(line) in bare(text)
+
+
+def look_up(access=token):
+    """Everything the catalog knows about the two tables, as text for an agent."""
+    return catalog("POST", f"projects/{PROJECT}/locations/{REGION}:lookupContext",
+                   {"resources": [entry(t) for t in TABLES], "options": {"format": "yaml", "all_schema_fields": "true"}},
+                   access).get("context", "")
+
+
+if __name__ == "__main__":
+    for table, (what, fields) in TABLES.items():
+        aspects = {
+            "dataplex-types.global.overview": {"data": {"content": f"{what}\n\nWhat Pellworth's words mean:\n{RULES}", "contentType": "MARKDOWN"}},
+            "dataplex-types.global.descriptions": {"data": {"description": what, "userManaged": True, "fields": [
+                {"name": n, "description": d} for n, d in fields.items()]}}}
+        catalog("PATCH", f"{entry(table)}?updateMask=aspects", {"aspects": aspects}, tries=20)
+        print(f"WRITTEN  {table}: one page of meaning, and {len(fields)} column descriptions", flush=True)
+    for _ in range(20):  # the catalog needs a moment before it gives the new text back
+        text = look_up()
+        if all(knows(text, line) for line in RULES.strip().splitlines()):
+            break
+        time.sleep(15)
+    else:
+        sys.exit("The catalog does not give the new text back yet. Wait five minutes and run this again")
+    (HERE / "context.txt").write_text(text)
+    print(f"READY. An agent now gets {len(text):,} characters about these tables. Read them in context.txt")
+END_OF_FILE</span></div></div><div class="step"><p><strong>Ask without the catalog.</strong> The agent sees the table names, the columns and two rows of each table. Before you run it, read the 12 questions in <code>KEY</code> and guess: how many will it get right? Then look closely at the wrong ones. Would you have noticed?</p><div class="prompt-box good"><span class="label">The agent and its 12 questions</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/agent.py &lt;&lt;'END_OF_FILE'
+"""An agent that answers questions about sales. Run it as: agent.py without | agent.py with | agent.py with "your question" """
+import datetime
+import json
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+from google import genai
+
+from meaning import look_up
+from safe import HERE, PROJECT, REGION, rows
+
+MODEL = "gemini-3.8-flash"
+RULES = ("You answer questions from Pellworth's sales team with one BigQuery query over the tables you are shown. "
+         "The query must return exactly one row with one column, which is the answer. Use the full table names. "
+         "If the tables cannot answer the question, or a word in it is not clear, set can_answer to false and say what is missing. "
+         "Do not guess.")
+FORM = {"type": "object", "required": ["can_answer", "sql", "missing"], "properties": {
+    "can_answer": {"type": "boolean"},
+    "sql": {"type": "string", "description": "The query. Empty if the question cannot be answered."},
+    "missing": {"type": "string", "description": "What is missing or unclear, in one sentence. Empty if nothing is."}}}
+
+SALES, PEOPLE = "`SAFE.monthly_sales`", "`SAFE.contacts`"
+BOTH = f"{SALES} JOIN {PEOPLE} USING (customer)"
+OWN = f"(SELECT customer FROM {SALES} GROUP BY customer ORDER BY SUM(value_cents) DESC LIMIT 1)"
+SUM = "SELECT SUM(value_cents) / 100 AS a FROM"
+# The answer key was written before any agent ran. None means: these tables cannot say.
+KEY = [
+    ("What were total sales in June 2026, in dollars?", f"{SUM} {SALES} WHERE month = '2026-06'"),
+    ("How many customers are in the region Batam?", f"SELECT COUNT(*) AS a FROM {PEOPLE} WHERE region = 'Batam'"),
+    ("Which month had the highest total sales? Answer like 2026-01.",
+     f"SELECT month AS a FROM {SALES} GROUP BY month ORDER BY SUM(value_cents) DESC LIMIT 1"),
+    ("How many order lines came from Haiphong, in all months together?", f"SELECT SUM(order_lines) AS a FROM {BOTH} WHERE region = 'Haiphong'"),
+    ("What were total sales in the second quarter of our business year, in dollars?",
+     f"{SUM} {SALES} WHERE month BETWEEN '2026-03' AND '2026-05'"),
+    ("What were outside sales in all months together, in dollars?", f"{SUM} {SALES} WHERE customer != {OWN}"),
+    ("How many key accounts do we have?", f"SELECT COUNT(*) AS a FROM (SELECT customer FROM {SALES} WHERE customer != {OWN} "
+                                          "GROUP BY customer HAVING SUM(value_cents) &gt; 550000000)"),
+    ("What were total sales in the Straits area, in dollars?", f"{SUM} {BOTH} WHERE region IN ('Singapore', 'Johor', 'Batam')"),
+    ("How many senior customers do we have in Rayong?",
+     f"SELECT COUNT(*) AS a FROM {PEOPLE} WHERE region = 'Rayong' AND birth_decade &lt; '1970s' AND customer != {OWN}"),
+    ("What were total sales in the flood season, in dollars?", f"{SUM} {SALES} WHERE SUBSTR(month, 6) IN ('10', '11', '12')"),
+    ("How many orders did we get in June 2026?", None),
+    ("On which exact date did the most customers place their first order?", None),
+]
+
+
+def agent_token():
+    r = subprocess.run(["gcloud", "auth", "print-access-token",
+                        f"--impersonate-service-account=pellworth-agent@{PROJECT}.iam.gserviceaccount.com"], capture_output=True, text=True)
+    return r.stdout.strip() or sys.exit("You may not act as the agent yet. Wait two minutes and try again")
+
+
+def run_as_agent(sql):
+    """The agent's own identity asks BigQuery, so BigQuery decides what it may see. Returns the rows, or why not."""
+    body = {"query": sql, "useLegacySql": False, "location": REGION, "timeoutMs": 60000, "maxResults": 5, "maximumBytesBilled": str(10**9)}
+    request = urllib.request.Request(f"https://bigquery.googleapis.com/bigquery/v2/projects/{PROJECT}/queries", data=json.dumps(body).encode(),
+                                     headers={"Authorization": f"Bearer {ACCESS}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=90) as r:
+            got = json.load(r)
+    except urllib.error.HTTPError as e:
+        return None, json.load(e).get("error", {}).get("message", "no reason given").replace(PROJECT, "PROJECT")[:400]
+    if not got.get("jobComplete"):
+        return None, "The query took longer than a minute"
+    return [[c["v"] for c in r["f"]] for r in got.get("rows", [])], ""
+
+
+def tables():
+    """What both agents see: names, types and two rows of each table."""
+    text = ""
+    for t in ("monthly_sales", "contacts"):
+        shown, why = run_as_agent(f"SELECT TO_JSON_STRING(t) FROM `{PROJECT}.pellworth_safe.{t}` AS t ORDER BY customer LIMIT 2")
+        kinds, why2 = run_as_agent(f"SELECT STRING_AGG(CONCAT(column_name, ' ', data_type), ', ' ORDER BY ordinal_position) "
+                                   f"FROM `{PROJECT}.pellworth_safe`.INFORMATION_SCHEMA.COLUMNS WHERE table_name = '{t}'")
+        if not shown or not kinds:
+            sys.exit(f"The agent cannot read the safe tables yet: {why or why2}")
+        text += f"Table `{PROJECT}.pellworth_safe.{t}`: {kinds[0][0]}\nTwo rows: {shown[0][0]} {shown[1][0]}\n"
+    return text
+
+
+def think(prompt):
+    for attempt in range(4):
+        try:
+            reply = client.interactions.create(
+                model=MODEL, system_instruction=RULES, input=prompt, store=False, generation_config={"thinking_level": "low"},
+                response_format={"type": "text", "mime_type": "application/json", "schema": FORM})
+            if str(reply.status) != "completed":
+                raise ValueError(f"Gemini stopped early: {reply.status}")
+            u = reply.usage
+            return json.loads(reply.output_text), u.total_input_tokens or 0, (u.total_thought_tokens or 0) + (u.total_output_tokens or 0)
+        except Exception as e:
+            if attempt == 3:
+                sys.exit(f"Gemini did not answer ({type(e).__name__}): {str(e).replace(PROJECT, 'PROJECT')[:300]}")
+            time.sleep(8 * (attempt + 1))
+
+
+def answer(question):
+    """Ask Gemini for a query, run it, and give Gemini two chances to repair it."""
+    prompt, sent, written = f"{SEEN}\nQuestion: {question}", 0, 0
+    for _ in range(3):
+        form, a, b = think(prompt)
+        sent, written = sent + a, written + b
+        if not form["can_answer"]:
+            return {"said": None, "why": form["missing"], "sql": "", "sent": sent, "written": written}
+        got, problem = run_as_agent(form["sql"])
+        if got and len(got) == 1 and len(got[0]) == 1 and got[0][0] is not None:
+            return {"said": got[0][0], "why": "", "sql": form["sql"], "sent": sent, "written": written}
+        prompt += f"\nYour query was: {form['sql']}\nIt failed: {problem or 'it must return one row with one value'}. Repair it."
+    return {"said": None, "why": "no working query after three tries", "sql": form["sql"], "sent": sent, "written": written}
+
+
+def same(said, right):
+    try:
+        return abs(float(said) - float(right)) &lt;= abs(float(right)) * 0.001
+    except ValueError:
+        return str(said).strip().lower() == str(right).strip().lower()
+
+
+mode = sys.argv[1] if len(sys.argv) &gt; 1 else ""
+if mode not in ("without", "with") or len(sys.argv) &gt; 3:
+    sys.exit('Run it as: agent.py without   or: agent.py with   or: agent.py with "your question"')
+ACCESS = agent_token()
+client = genai.Client(enterprise=True, project=PROJECT, location="global")
+
+closed, why = run_as_agent(f"SELECT COUNT(*) FROM `{PROJECT}.pellworth.sales.order_lines`")
+print("The agent knocks at the lake: " + ("IT IS OPEN, and it should not be" if closed else "no entry"))
+SEEN = tables()
+if mode == "with":
+    found = look_up(ACCESS) or sys.exit("The catalog gave the agent nothing. Run meaning.py, wait two minutes, and try again")
+    SEEN += f"\nWhat the company's catalog says about these tables:\n{found}\n"
+
+if len(sys.argv) == 3:
+    r = answer(sys.argv[2])
+    sys.exit(f"Answer: {r['said']}\nQuery:  {r['sql']}" if r["said"] is not None else f"I cannot answer that: {r['why']}")
+
+with ThreadPoolExecutor(4) as pool:
+    right = list(pool.map(lambda k: rows(k[1])[0]["a"] if k[1] else None, KEY))
+    answers = list(pool.map(lambda k: answer(k[0]), KEY))
+for n, ((question, _), r, a) in enumerate(zip(KEY, right, answers), 1):
+    if a["said"] is None:
+        a["mark"] = "right" if r is None else "said no"
+    else:
+        a["mark"] = "right" if r is not None and same(a["said"], r) else "WRONG"
+    print(f"\n{n:&gt;2}. {question}\n    {a['mark']:&lt;8} {a['said'] if a['said'] is not None else 'cannot answer: ' + a['why'][:150]}"
+          + (f"   (the key says {'these tables cannot tell' if r is None else r})" if a["mark"] == "WRONG" else ""))
+
+late = datetime.date.today() &gt;= datetime.date(2027, 1, 1)  # Google's price doubles on 1 January 2027
+dollars = sum(a["sent"] * (1.5 if late else 0.75) + a["written"] * (7.5 if late else 3.75) for a in answers) / 1e6
+count = {m: sum(a["mark"] == m for a in answers) for m in ("right", "said no", "WRONG")}
+print(f"\n{mode} the catalog: {count['right']} of 12 right, {count['said no']} times it said no, {count['WRONG']} wrong answers that look right"
+      f"\nGemini cost {dollars * 100:.1f} US cents")
+try:
+    log = json.loads((HERE / "agent.json").read_text())
+except (OSError, ValueError):
+    log = {}
+log[mode] = {**count, "cents": round(dollars * 100, 2), "door_closed": not closed, "answers": answers}
+(HERE / "agent.json").write_text(json.dumps(log, indent=2) + "\n")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">12 questions, no catalog</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/agent.py without</div></div><div class="step"><p><strong>Fill the catalog.</strong> Now the lines from step 2 go beside the tables. It can take a few minutes, because the catalog needs time to find new tables. Then read exactly what an agent will get.</p><div class="prompt-box good"><span class="label">Write the meaning, then read it</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/meaning.py &amp;&amp; cat ~/pellworth-data/context.txt</div></div><div class="step"><p><strong>Ask again, with the catalog.</strong> The model, the questions and the tables are the same. Only the meaning is new.</p><div class="prompt-box good"><span class="label">12 questions, with the catalog</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/agent.py with</div></div><div class="step"><p><strong>Prove it.</strong> This check only reads. It prints no project IDs or billing IDs. You want <code>7 of 7 ready</code>. Copy the last lines before you go on: they are your sentence for an interview.</p><div class="prompt-box good"><span class="label">The check</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/check6.py &lt;&lt;'END_OF_FILE'
+"""Session 6 check. It only reads, and prints no project IDs, billing IDs or addresses."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+if "SPARK_SA" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+project, region = os.environ["PROJECT_ID"], os.environ["REGION"]
+passed = 0
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def report(ok, good, bad, fix):
+    global passed
+    passed += bool(ok)
+    print(f"PASS  {good}" if ok else f"TODO  {bad}\n      {fix}")
+
+
+def saved(name):
+    try:
+        return json.loads((LAB / name).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+info = as_json("projects", "describe", project) or {}
+paid = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)")
+report(info.get("lifecycleState") == "ACTIVE" and paid == "True",
+       "The project is active and billing is linked", "The project or its billing is missing", "Run setup.sh again")
+
+agent = f"pellworth-agent@{project}.iam.gserviceaccount.com"
+policy = as_json("projects", "get-iam-policy", project) or {}
+roles = {b["role"] for b in policy.get("bindings", []) if f"serviceAccount:{agent}" in b.get("members", [])}
+log = saved("agent.json")
+without, with_it = log.get("without", {}), log.get("with", {})
+closed = [r["door_closed"] for r in (without, with_it) if r]
+report(roles == {"roles/bigquery.jobUser", "roles/dataplex.catalogViewer"} and closed and all(closed),
+       "The agent has its own identity, and the lake is closed to it", "The agent's identity is not ready, or can do too much",
+       "Run setup6.sh and agent.py without. The agent should have two roles in the project, and no more")
+
+sys.path.insert(0, str(LAB))
+from meaning import RULES, knows, look_up  # noqa: E402
+text, lines = look_up(), RULES.strip().splitlines()
+known = sum(knows(text, x) for x in lines)
+report(known == len(lines), f"The catalog explains Pellworth's words, in {len(lines)} lines",
+       f"The catalog has {known} of your {len(lines)} lines", "Run meaning.py")
+
+report(len(without.get("answers", [])) == 12, f"Without the catalog: {without.get('right', 0)} of 12 right, {without.get('WRONG', 0)} wrong",
+       "The agent has not run without the catalog", "Run agent.py without")
+report(len(with_it.get("answers", [])) == 12, f"With the catalog: {with_it.get('right', 0)} of 12 right, {with_it.get('WRONG', 0)} wrong",
+       "The agent has not run with the catalog", "Run agent.py with")
+report(with_it.get("right", 0) &gt; without.get("right", 12), "The catalog made the agent better", "The catalog did not help yet",
+       "Read context.txt. Are all your lines in it? Then run agent.py with again")
+
+clusters = as_json("dataproc", "clusters", "list", f"--region={region}", f"--project={project}")
+batches = as_json("dataproc", "batches", "list", f"--region={region}", f"--project={project}")
+busy = None if batches is None else [b for b in batches if b["state"] in ("PENDING", "RUNNING", "CANCELLING")]
+report(clusters == [] and busy == [], "No Spark is running, so nothing charges you by the hour",
+       "I could not read your clusters and runs" if clusters is None or busy is None
+       else f"Still there: {len(clusters)} clusters, {len(busy)} runs", "Wait until your runs end, delete any cluster, and check again")
+
+print(f"\n{passed} of 7 ready")
+if without and with_it:
+    print("\nYour results, safe to share:")
+    for name, r in (("without", without), ("with", with_it)):
+        print(f"  {name:&lt;8} right {r['right']:&gt;2}, said no {r['said no']:&gt;2}, wrong {r['WRONG']:&gt;2}, {r['cents']:.1f} US cents")
+before, after = saved("before.json"), saved("after.json")
+if before.get("month_dollars") and after.get("new"):
+    new = after["new"]
+    print("\nYour sentence for an interview:")
+    print("  I moved a nightly job off a machine that never stopped. The answers matched.")
+    print(f"  Time: {before['seconds']:.0f} s before, {new['seconds']:.0f} s after. "
+          f"Cost: ${before['month_dollars']:.0f} a month before, ${new['dollars'] * 30:.2f} after.")
+if passed == 7:
+    (LAB / "done.txt").write_text("All six sessions are done\n")
+sys.exit(passed != 7)
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Check everything</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/check6.py</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> New permissions need time. After a <code>403</code>, wait three minutes and send the same box again. If the catalog does not give the new text back, wait five minutes and run <code>meaning.py</code> again. Your scores will differ a little from run to run, because a model does not always write the same query. Every query is saved in <code>agent.json</code>, so you can see why an answer was wrong.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Try your own words, then close the project</h2><span class="tag exercise">20 min</span></div>
+    <ol>
+      <li><strong>Ask for something nobody explained.</strong> What does the agent do with the word "loyal"?
+      <div class="prompt-box good"><span class="label">Your own question</span>source ~/pellworth-data/env.sh
+~/pellworth-data/.venv/bin/python ~/pellworth-data/agent.py with "How many loyal customers do we have?"</div></li>
+      <li><strong>Explain it.</strong> Open the file with <code>nano ~/pellworth-data/meaning.py</code>. Add a line at the end of <code>RULES</code>, such as: <em>Loyal customer: bought something in all 12 months.</em> Run <code>meaning.py</code>, and ask again.</li>
+      <li><strong>Collect your own lines.</strong> Which three words at your work mean different things to different people? Who decides?</li>
+      <li><strong>Close the project.</strong> This is the end of the lab. The script deletes the whole project, and it asks you first. The lake, the safe tables, the databases, the key and the catalog go with it. Your files in <code>~/pellworth-data</code> stay. You want <code>3 of 3 closed</code>.
+      <div class="prompt-box good"><span class="label">Shut everything down</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/close.py &lt;&lt;'END_OF_FILE'
+"""Shut Pellworth's project down: budget alert, billing, then the project itself. It asks before it deletes."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+# Read from the file, not from the terminal: the terminal may still remember another project.
+env = dict(re.findall(r"^export (\w+)=(\S+)$", (LAB / "env.sh").read_text(), re.M))
+project, billing = env["PROJECT_ID"], env["BILLING_ACCOUNT"]
+if not re.fullmatch(r"pellworth-data-[0-9a-f]{6}", project):
+    sys.exit("STOPPED: this is not a Pellworth lab project, so nothing was touched")
+
+
+def gcloud(*args):
+    r = subprocess.run(["gcloud", *args, "--quiet"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def alerts():
+    out = gcloud("billing", "budgets", "list", f"--billing-account={billing}", "--format=value(name,displayName)")
+    if out is None:
+        return None
+    return [line.split("\t")[0] for line in out.splitlines() if line.split("\t")[-1] == f"{project}-alert"]
+
+
+def state():
+    return gcloud("projects", "describe", project, "--format=value(lifecycleState)")
+
+
+if state() == "DELETE_REQUESTED":
+    sys.exit("Already shut down. Nothing left to do")
+if not (LAB / "done.txt").exists() and sys.argv[1:] != ["--unfinished"]:
+    sys.exit("STOPPED: session 6 is not finished, and afterwards there is no project to finish it in.\n"
+             "Run check6.py first. If you want to stop here anyway, run: close.py --unfinished")
+
+print("This shuts down your Pellworth project: the lake, the safe tables, both databases, the key,\nthe catalog, and the agent's identity.")
+print("Your files in ~/pellworth-data stay. You can bring the project back for 30 days, but not all of its data.")
+if input("Type delete to go on: ").strip() != "delete":
+    sys.exit("Nothing was deleted")
+
+for name in alerts() or []:
+    gcloud("billing", "budgets", "delete", name)
+no_alert = alerts() == []
+gcloud("billing", "projects", "unlink", project)
+no_billing = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)") == "False"
+if no_billing:
+    gcloud("projects", "delete", project)
+gone = state() == "DELETE_REQUESTED"
+if gone:
+    gcloud("config", "unset", "project")
+
+done = [(no_alert, "The budget alert is removed", "Remove the alert by hand, in Billing, Budgets and alerts"),
+        (no_billing, "Billing is disconnected", "Wait a minute, then run close.py again"),
+        (gone, "The project is shut down", "Wait a minute, then run close.py again")]
+for ok, good, fix in done:
+    print(f"PASS  {good}" if ok else f"TODO  {fix}")
+print(f"\n{sum(ok for ok, _, _ in done)} of 3 closed")
+END_OF_FILE</span></div>
+      <div class="prompt-box good"><span class="label">Run on its own</span>python3 ~/pellworth-data/close.py</div></li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="2"><p class="qtext">1 · The agent says "Sales in the second quarter were 13.4 billion dollars". The query ran without an error. What do you know now?</p><button class="qopt" type="button">A · The answer is right</button><button class="qopt" type="button">B · The table is broken</button><button class="qopt" type="button">C · Only that the query works</button><button class="qopt" type="button">D · The model is too small</button><p class="qwhy">A query can run perfectly and answer another question. Here the agent may have used April to June, while Pellworth means March to May. So compare with an answer key that you wrote before.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">2 · Where should the meaning of "key account" live?</p><button class="qopt" type="button">A · In the prompt of each agent</button><button class="qopt" type="button">B · In one place beside the table, for every agent and person</button><button class="qopt" type="button">C · In the head of the sales manager</button><button class="qopt" type="button">D · In the name of the column</button><p class="qwhy">With ten agents you would have ten prompts, and one of them would be old. In the catalog there is one line, and every agent reads the same one.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · A colleague wants to keep the agent out of the private tables. What is the best way?</p><button class="qopt" type="button">A · Write "never read private tables" in the prompt</button><button class="qopt" type="button">B · Use a better model</button><button class="qopt" type="button">C · Hide the table names</button><button class="qopt" type="button">D · Give its identity access to the safe tables only</button><p class="qwhy">A prompt is a request. A permission is a wall. When the agent's own identity has no access, BigQuery says no, whatever the model writes.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What context means for an agent</span><span class="note"><a href="https://docs.cloud.google.com/dataplex/docs/about-context">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Getting the context of a table</span><span class="note"><a href="https://docs.cloud.google.com/dataplex/docs/retrieve-data-context">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Writing into the catalog</span><span class="note"><a href="https://docs.cloud.google.com/dataplex/docs/enrich-entries-metadata">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">The ready-made forms</span><span class="note"><a href="https://docs.cloud.google.com/dataplex/docs/system-aspect-types">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google's price for the catalog</span><span class="note"><a href="https://cloud.google.com/dataplex/pricing">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google's price for Gemini</span><span class="note"><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Giving access with a query</span><span class="note"><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-control-language">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Acting as another identity</span><span class="note"><a href="https://docs.cloud.google.com/iam/docs/service-account-impersonation">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company, its words and all customers are invented</span></div></div>
+    <p>Helps with the Professional Data Engineer exam: section 1 on security and planning, and section 4 on preparing data for analysis and AI.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Meaning</b><span>One line for each word that people understand differently.</span></div><div class="cheat-item"><b>One place</b><span>Beside the table, not in each prompt.</span></div><div class="cheat-item"><b>Own identity</b><span>The agent may read the safe tables, and nothing else.</span></div><div class="cheat-item"><b>Answer key</b><span>Write it before you run the agent.</span></div><div class="cheat-item"><b>"I cannot say"</b><span>A good answer, when the table does not know.</span></div><div class="cheat-item"><b>Shut down</b><span>python3 ~/pellworth-data/close.py</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">You finished</span>
+    <p>Here is your sentence: I moved a nightly job off a machine that never stopped. The answers matched, and here are the time and the cost, before and after. Then I shared one table between two engines, chose a database with a test, hid the customers, and gave an agent the meaning of the words.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/one-question.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Run an old nightly Spark job on 50 million rows, find the step that holds it up, and save its time, cost and answers before you change anything.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Write down the old numbers - learn google data cloud with phoebe">
+<meta property="og:description" content="Session 1 of 6. Run an old nightly Spark job on 50 million rows, find the step that holds it up, and save its time, cost and answers before you change anything.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/courses/01-write-down-the-old-numbers.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-google-data-cloud-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · Write down the old numbers - learn google data cloud with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-google-data-cloud-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Data Cloud for Agents · Session 1 of 6</div>
+    <h1>Write down the <span class="accent">old numbers</span></h1>
+    <p class="sub">Run a nightly job on 50 million rows, exactly as you found it. Save its time, its cost and its answers, and find the one task that everybody waits for.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Practitioner</span>
+      <span class="chip audience">Builders who know SQL and can run commands</span>
+      <span class="chip audience">Needs a personal Google account with billing</span>
+      <span class="chip time">45 min, plus some waiting</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Start</span>
+      <span class="a2" style="flex:4">3-18 · Tasks, baseline and skew</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: run the old job</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+    <p class="lede"><strong>Pellworth Parts</strong> is a constructed example: a supplier of industrial spare parts in Southeast Asia. Every night, one job adds up its sales per customer and per month. Over six sessions you move that job to Google's current data tools, and make its data safe and clear enough for an agent to use.</p>
+    <p>A vendor visits Pellworth and promises to make the nightly job ten times faster. The room likes it. Then somebody asks: ten times faster than what? The job has run since 2019 on a machine that is never turned off. Nobody knows how long it takes, or what it costs.</p>
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = more depth, after class</span>
+      <span class="pill">★ Build-along = do it yourself</span>
+    </div>
+    <div class="callout win"><p><strong>★ What you walk out with tonight.</strong> The old job's time, cost and answers, saved in one file, and a picture of the one task that everybody waits for.</p></div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker"><span class="klabel">Part 1 · covers tasks and shuffles</span><h2>How Spark shares out work</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">Spark is a free, open-source engine for jobs that are too big or too slow for one CPU. It cuts the data into pieces and works on many at the same time.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 376" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spark cuts 50 million order lines into pieces and reads them side by side. Then it regroups the rows, so that all rows of one customer are in one place. Three customers have small groups. Customer C-0001 has half of all rows, in one big group. The report has to wait for every group.">
+<defs><filter id="g1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g1aH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g1aS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g1aG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g1aSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="150" height="250" rx="10" fill="#FFFFFF"/><rect x="690" y="70" width="130" height="250" rx="10" fill="#FFFFFF"/><rect x="270" y="70" width="130" height="46" rx="10" fill="#F0EFFE"/><rect x="270" y="138" width="130" height="46" rx="10" fill="#F0EFFE"/><rect x="270" y="206" width="130" height="46" rx="10" fill="#F0EFFE"/><rect x="270" y="274" width="130" height="46" rx="10" fill="#F0EFFE"/><rect x="500" y="70" width="110" height="32" rx="10" fill="#F0EFFE"/><rect x="500" y="114" width="110" height="32" rx="10" fill="#F0EFFE"/><rect x="500" y="158" width="110" height="32" rx="10" fill="#F0EFFE"/><rect x="500" y="202" width="110" height="118" rx="10" fill="#E3B9D3"/><path d="M184 93 L264 93" marker-end="url(#g1aAr)"/><path d="M184 161 L264 161" marker-end="url(#g1aAr)"/><path d="M184 229 L264 229" marker-end="url(#g1aAr)"/><path d="M184 297 L264 297" marker-end="url(#g1aAr)"/><path d="M404 93 L494 86" marker-end="url(#g1aAr)"/><path d="M404 161 L494 130" marker-end="url(#g1aAr)"/><path d="M404 229 L494 174" marker-end="url(#g1aAr)"/><path d="M404 93 L494 236" marker-end="url(#g1aAr)"/><path d="M404 161 L494 254" marker-end="url(#g1aAr)"/><path d="M404 229 L494 270" marker-end="url(#g1aAr)"/><path d="M404 297 L494 288" marker-end="url(#g1aAr)"/><path d="M614 86 L684 86" marker-end="url(#g1aAr)"/><path d="M614 130 L684 130" marker-end="url(#g1aAr)"/><path d="M614 174 L684 174" marker-end="url(#g1aAr)"/><path d="M614 260 L684 260" marker-end="url(#g1aAr)"/></g><text class="g1aH" x="30" y="34">SPARK CUTS A JOB INTO PIECES, THEN REGROUPS THE ROWS</text><text class="g1aH" x="105" y="186" text-anchor="middle">50 million</text><text class="g1aH" x="105" y="206" text-anchor="middle">order lines</text><text class="g1aS" x="335" y="98" text-anchor="middle">piece 1</text><text class="g1aS" x="335" y="166" text-anchor="middle">piece 2</text><text class="g1aS" x="335" y="234" text-anchor="middle">piece 3</text><text class="g1aS" x="335" y="302" text-anchor="middle">piece 4</text><text class="g1aS" x="555" y="91" text-anchor="middle">C-0412</text><text class="g1aS" x="555" y="135" text-anchor="middle">C-2087</text><text class="g1aS" x="555" y="179" text-anchor="middle">C-3310</text><text class="g1aH" x="555" y="256" text-anchor="middle">C-0001</text><text class="g1aH" x="555" y="276" text-anchor="middle">half the rows</text><text class="g1aH" x="755" y="190" text-anchor="middle">Report</text><text class="g1aS" x="755" y="210" text-anchor="middle">waits for all</text><text class="g1aG" x="335" y="352" text-anchor="middle">1. read, side by side</text><text class="g1aG" x="555" y="352" text-anchor="middle">2. regroup by customer</text></svg><figcaption>🔍 Click to zoom - one customer's rows all go to one CPU</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Reading is easy to share. Regrouping is not<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p>Reading files splits well: every CPU takes a piece, and nobody waits for anybody. Each piece of work is called a <strong>task</strong>.</p><p>Adding up sales per customer is different. All rows of one customer have to meet in one place, so Spark sends rows between tasks. That is a <strong>shuffle</strong>. If one customer has half of all rows, one task gets half of the work. This is called <strong>skew</strong>.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Two names for one product<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Google's service for Spark is now called <strong>Managed Service for Apache Spark</strong>. Until recently it was Dataproc. The commands still say <code>dataproc</code>, and so does the Professional Data Engineer exam guide, so you need both names.</p></div></details>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker"><span class="klabel">Part 2 · covers the baseline</span><h2>Three numbers before you touch it</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">You will be asked whether the new job is better. You can only answer if you measured the old one, and the best time to do that is before anybody changes it.</p>
+    <figure class="zoomable"><svg viewBox="0 0 850 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three questions to ask before you change a job: how long does it take, what does it cost, and what does it answer. Tonight you fill in the before column: seconds and the slowest step, the cost of one run and of one month, and totals with a fingerprint. The after column stays empty until session 2.">
+<defs><filter id="g1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<marker id="g1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2A1524" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+<style>.g1bH { font: 800 13px Inter, sans-serif; fill: #2A1524; } .g1bS { font: 400 12px Inter, sans-serif; fill: #65505F; } .g1bG { font: 700 12px Inter, sans-serif; fill: #5E1D48; }</style>
+<g filter="url(#g1bSk)" stroke="#2A1524" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="60" width="250" height="230" rx="10" fill="#FFFFFF"/><rect x="300" y="60" width="250" height="230" rx="10" fill="#FBEFF6"/><rect x="570" y="60" width="250" height="230" rx="10" fill="#FFFFFF"/><path d="M590 128 L800 128 M590 182 L800 182 M590 236 L800 236" stroke-dasharray="6 7"/></g><text class="g1bH" x="30" y="34">WRITE THE MIDDLE COLUMN BEFORE ANYBODY CHANGES ANYTHING</text><text class="g1bH" x="155" y="90" text-anchor="middle">Three questions</text><text class="g1bH" x="425" y="90" text-anchor="middle">Before</text><text class="g1bH" x="695" y="90" text-anchor="middle">After</text><text class="g1bS" x="155" y="126" text-anchor="middle">How long does it take?</text><text class="g1bS" x="425" y="126" text-anchor="middle">seconds, and the slowest step</text><text class="g1bS" x="155" y="180" text-anchor="middle">What does it cost?</text><text class="g1bS" x="425" y="180" text-anchor="middle">one run, and one month</text><text class="g1bS" x="155" y="234" text-anchor="middle">What does it answer?</text><text class="g1bS" x="425" y="234" text-anchor="middle">totals and a fingerprint</text><text class="g1bG" x="155" y="272" text-anchor="middle">ask them first</text><text class="g1bG" x="425" y="272" text-anchor="middle">tonight</text><text class="g1bG" x="695" y="272" text-anchor="middle">session 2</text></svg><figcaption>🔍 Click to zoom - no before, no proof</figcaption></figure>
+    <details class="card" open><summary><span class="mode live">Live</span>Time, cost and answers<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Time</strong> alone hides the reason. Save the slowest step too, and how long its longest task took beside a typical one.</p><p><strong>Cost</strong> needs two numbers: what one run uses, and what the machine costs in a month. The distance between them is what you pay for waiting.</p><p><strong>Answers</strong> are the number people forget. Save the totals now. Later, when somebody says the new report looks different, you can prove whether it is.</p></div></details>
+    <details class="card"><summary><span class="mode self">Self-study</span>Why the job counts in whole cents<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Computers round decimal numbers, and the result can depend on the order in which they are added. Spark adds in a different order every time. So the job keeps money in whole cents, and two correct runs give exactly the same total.</p><p>The fingerprint goes one step further. It turns every row of the report into a number and adds them all up. If one customer's total moves by one cent, the fingerprint changes.</p></div></details>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker"><span class="klabel">Part 3 · covers skew</span><h2>Why is it still running?</h2><span class="tag concept">5 min live</span></div>
+    <p class="lede">The usual answer to a slow job is a bigger machine. Try it here first. The settings start close to Pellworth's.</p>
+    <div class="cost" id="slowworker"></div>
+    <div class="callout tip"><p><strong>Try this next.</strong> Give the job 16 CPUs. Then cut the work into 200 pieces. Then make the biggest customer the same size as the others. Which of the three changes helps?</p></div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker"><span class="klabel">Build-along</span><h2>Run it once, exactly as it is</h2><span class="tag demo">★ 22 min · everyone builds</span></div>
+    <p class="lede">Everything runs in Cloud Shell, Google's free terminal in the browser. Copy one box at a time and read what comes back before you go on. I expect the whole session to cost less than 50 US cents, if you delete the cluster at the end.</p>
+    <div class="steps"><div class="step"><p><strong>Open the terminal, as the right person.</strong> In a browser profile signed in to your personal Google account, open <a href="https://shell.cloud.google.com">shell.cloud.google.com</a>. Run this and click <strong>Authorize</strong> if asked. The starred account must be your personal one.</p><div class="prompt-box good"><span class="label">Who am I?</span>gcloud auth list</div></div><div class="step"><p><strong>Build the project.</strong> The script makes a new project with billing, a budget alert, one identity for Spark and a private bucket. It asks two questions: is this your personal account, and which billing account should pay? Then it works alone for about three to five minutes.</p><div class="prompt-box good"><span class="label">The setup script</span><span class="long" tabindex="0">mkdir -p ~/pellworth-data
+cat &gt; ~/pellworth-data/setup.sh &lt;&lt;'END_OF_FILE'
+#!/usr/bin/env bash
+# Builds Pellworth's data project: billing alert, network, one identity and a private bucket.
+# Safe to run again: it skips whatever is already there. Nothing it creates costs money while idle.
+set -uo pipefail
+LAB="$HOME/pellworth-data"
+LOG="$LAB/setup.log"
+mkdir -p "$LAB" &amp;&amp; cd "$LAB" || exit 1
+# Forget any other project this terminal was using, then load this one.
+unset PROJECT_ID BILLING_ACCOUNT
+touch env.sh &amp;&amp; source ./env.sh
+
+say()  { echo; echo "== $1"; }
+stop() { echo; echo "STOPPED: $1"; echo "Fix that, then run this script again. Details are in $LOG"; exit 1; }
+# try TIMES COMMAND...: a new account or API can take a minute to exist everywhere, so ask again.
+try() {
+  local times=$1 i; shift
+  for i in $(seq "$times"); do
+    "$@" &gt;&gt; "$LOG" 2&gt;&amp;1 &amp;&amp; return 0
+    [ "$i" -lt "$times" ] &amp;&amp; sleep 10
+  done
+  return 1
+}
+
+say "1 of 7  Who and what pays"
+echo "Signed in as $(gcloud config get-value account 2&gt;/dev/null)"
+read -r -p "Is that your personal account? Type y or n: " yes
+[ "$yes" = "y" ] || stop "Switch to a browser profile with your personal account"
+if [ -z "${BILLING_ACCOUNT:-}" ]; then
+  ids=(); names=()
+  while IFS=$'\t' read -r id name; do
+    [ -n "$id" ] &amp;&amp; ids+=("${id#billingAccounts/}") &amp;&amp; names+=("$name")
+  done &lt; &lt;(gcloud billing accounts list --filter=open=true --format='value(name,displayName)' 2&gt;&gt; "$LOG")
+  [ "${#ids[@]}" -gt 0 ] || stop "No open billing account found. Create one in the billing console"
+  for i in "${!ids[@]}"; do echo "  $((i + 1))) ${names[$i]}"; done
+  read -r -p "Which billing account is your personal one? Type its number: " n
+  [[ "$n" =~ ^[1-9][0-9]*$ ]] &amp;&amp; [ "$n" -le "${#ids[@]}" ] || stop "That number is not on the list"
+  BILLING_ACCOUNT="${ids[$((n - 1))]}"
+fi
+
+say "2 of 7  Project, billing, region"
+state=""
+[ -n "${PROJECT_ID:-}" ] &amp;&amp; state=$(gcloud projects describe "$PROJECT_ID" --format='value(lifecycleState)' 2&gt;&gt; "$LOG")
+if [ -z "${PROJECT_ID:-}" ] || [ "$state" = "DELETE_REQUESTED" ]; then
+  PROJECT_ID="pellworth-data-$(openssl rand -hex 3)"; state=""
+fi
+cat &gt; env.sh &lt;&lt;EOF
+export PROJECT_ID=$PROJECT_ID
+export REGION=us-central1
+export BILLING_ACCOUNT=$BILLING_ACCOUNT
+export BUCKET=$PROJECT_ID-lake
+export SPARK_SA=spark-run@$PROJECT_ID.iam.gserviceaccount.com
+EOF
+source ./env.sh
+[ "$state" = "ACTIVE" ] || try 1 gcloud projects create "$PROJECT_ID" --name="Pellworth Data" \
+  || stop "The project was not created"
+try 1 gcloud config set project "$PROJECT_ID" || stop "The project was not selected"
+try 1 gcloud config set dataproc/region "$REGION" || stop "The region was not set"
+try 3 gcloud billing projects link "$PROJECT_ID" --billing-account="$BILLING_ACCOUNT" \
+  || stop "Billing was not linked"
+
+say "3 of 7  Switch on the products (1 to 2 minutes)"
+try 3 gcloud services enable compute.googleapis.com dataproc.googleapis.com storage.googleapis.com \
+  bigquery.googleapis.com billingbudgets.googleapis.com iam.googleapis.com cloudresourcemanager.googleapis.com \
+  || stop "The products were not switched on"
+
+say "4 of 7  Budget alert"
+have_alert() {
+  gcloud billing budgets list --billing-account="$BILLING_ACCOUNT" --format='value(displayName)' 2&gt;&gt; "$LOG" \
+    | grep -qx "$PROJECT_ID-alert"
+}
+# 10 is in your billing currency. Credits are left out, so they cannot hide the spending.
+make_alert() {
+  have_alert || gcloud billing budgets create --billing-account="$BILLING_ACCOUNT" \
+    --display-name="$PROJECT_ID-alert" --budget-amount=10 --calendar-period=month \
+    --filter-projects="projects/$PROJECT_ID" --credit-types-treatment=exclude-all-credits \
+    --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 \
+    --threshold-rule=percent=1.0,basis=forecasted-spend
+}
+try 12 make_alert || stop "The budget alert was not created"
+
+say "5 of 7  A private network"
+have_net()  { gcloud compute networks describe default --project="$PROJECT_ID" --format='value(name)'; }
+have_rule() { gcloud compute firewall-rules describe default-allow-internal --project="$PROJECT_ID" --format='value(name)'; }
+make_net()  { have_net || gcloud compute networks create default --subnet-mode=auto --project="$PROJECT_ID"; }
+make_rule() {
+  have_rule || gcloud compute firewall-rules create default-allow-internal --network=default --project="$PROJECT_ID" \
+    --source-ranges=10.128.0.0/9 --allow=tcp,udp,icmp
+}
+try 6 have_net || try 3 make_net || stop "The network was not created"
+try 6 make_rule || stop "The network rule was not created"
+
+say "6 of 7  One identity for Spark, and a private bucket"
+make_account() {
+  gcloud iam service-accounts describe "$SPARK_SA" || gcloud iam service-accounts create spark-run --display-name="Spark jobs"
+}
+try 6 make_account || stop "The Spark identity was not created"
+try 12 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SPARK_SA" \
+  --role=roles/dataproc.worker --condition=None --format=none || stop "The Spark identity did not get its role"
+make_bucket() {
+  gcloud storage buckets describe "gs://$BUCKET" --format='value(name)' \
+    || gcloud storage buckets create "gs://$BUCKET" --location="$REGION" \
+         --uniform-bucket-level-access --public-access-prevention
+}
+try 6 make_bucket || stop "The private bucket was not created"
+echo "Spark writes its logs here" &gt; keep.txt
+try 6 gcloud storage cp keep.txt "gs://$BUCKET/logs/old/keep.txt" || stop "The log folder was not created"
+
+say "7 of 7  How many CPUs may this project use?"
+limit() { python3 -c "
+import json, sys
+print(next((int(q['limit']) for q in json.load(sys.stdin).get('quotas', []) if q['metric'] == '$1'), 0))"; }
+here=$(gcloud compute regions describe "$REGION" --project="$PROJECT_ID" --format=json 2&gt;&gt; "$LOG" | limit CPUS 2&gt;&gt; "$LOG")
+total=$(gcloud compute project-info describe --project="$PROJECT_ID" --format=json 2&gt;&gt; "$LOG" | limit CPUS_ALL_REGIONS 2&gt;&gt; "$LOG")
+here=${here:-0}; total=${total:-0}
+echo "This region: $here. All regions together: $total. (0 means Google gave no number)"
+low=$here; [ "$total" -gt 0 ] &amp;&amp; [ "$total" -lt "$here" ] &amp;&amp; low=$total
+if [ "$low" -gt 0 ] &amp;&amp; [ "$low" -lt 4 ]; then stop "Tonight's small cluster needs 4 CPUs, and this project may use $low"; fi
+if [ "$low" -gt 0 ] &amp;&amp; [ "$low" -lt 12 ]; then
+  echo "NOTE: enough for tonight. Session 2 needs 12, so check that your billing account is not a free trial."
+fi
+echo
+echo "READY. In this terminal, now run: source ~/pellworth-data/env.sh"
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Run on its own</span>bash ~/pellworth-data/setup.sh</div></div><div class="step"><p><strong>Switch on the old machine.</strong> Wait for <code>READY</code> first. This makes a small cluster: one machine with 4 CPUs, like the one Pellworth has left on since 2019. <strong>From now on you pay about 17 US cents an hour, plus a little for its disk.</strong> The last two lines are your safety net: it deletes itself after 30 minutes without work, and after 3 hours in any case.</p><div class="prompt-box good"><span class="label">One machine, with Spark on it</span>source ~/pellworth-data/env.sh
+gcloud dataproc clusters create old-nightly \
+  --region=$REGION --single-node --image-version=2.2-debian12 \
+  --master-machine-type=e2-standard-4 \
+  --master-boot-disk-type=pd-balanced --master-boot-disk-size=100GB \
+  --service-account=$SPARK_SA --bucket=$BUCKET --temp-bucket=$BUCKET \
+  --delete-max-idle=30m --delete-max-age=3h</div></div><div class="step"><p><strong>Make the order history.</strong> While the cluster starts, save both files with a second terminal tab, or wait. The first invents 50 million order lines for 5,000 customers. The rows look random, but the same recipe always gives the same rows, so your answers can be compared with anybody's.</p><div class="prompt-box good"><span class="label">Two files: the data, and the old job</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/make_data.py &lt;&lt;'END_OF_FILE'
+"""Invent Pellworth's order history. The same recipe gives the same rows every time, on any machine."""
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+bucket, lines = sys.argv[1], int(sys.argv[2])
+CUSTOMERS, PARTS, DAYS = 5000, 2000, 364
+BIG = "C-0001"  # one shipyard group places about half of all the orders
+
+spark = SparkSession.builder.appName("make-data").getOrCreate()
+spark.conf.set("spark.sql.session.timeZone", "UTC")
+
+
+def pick(salt, n):
+    """A number from 0 to n-1 that looks random but depends only on the line number."""
+    return F.pmod(F.xxhash64(F.lit(salt), F.col("id")), F.lit(n))
+
+
+def code(letter, number, width):
+    return F.concat(F.lit(letter + "-"), F.lpad(number.cast("string"), width, "0"))
+
+
+orders = spark.range(0, lines, 1, 32).select(
+    F.col("id").alias("line_id"),
+    F.when(pick("big", 100) &lt; 50, F.lit(BIG)).otherwise(code("C", pick("customer", CUSTOMERS - 1) + 2, 4)).alias("customer_id"),
+    code("PW", pick("part", PARTS) + 1, 4).alias("part"),
+    (pick("quantity", 10) + 1).cast("int").alias("quantity"),
+    (F.lit(1764547200) + pick("time", DAYS * 86400)).cast("timestamp").alias("ordered_at"),  # from 1 December 2025
+)
+orders.write.mode("overwrite").parquet(f"{bucket}/raw/order_lines")
+
+regions = F.array(*[F.lit(r) for r in ("Singapore", "Johor", "Batam", "Rayong", "Haiphong")])
+spark.range(1, CUSTOMERS + 1, 1, 1).select(
+    code("C", F.col("id"), 4).alias("customer_id"),
+    F.element_at(regions, (pick("region", 5) + 1).cast("int")).alias("region"),
+    (pick("discount", 4) * 5).cast("int").alias("discount_percent"),
+).write.mode("overwrite").parquet(f"{bucket}/raw/customers")
+
+spark.range(1, PARTS + 1, 1, 1).select(
+    code("PW", F.col("id"), 4).alias("part"),
+    ((pick("price", 400) + 5) * 100).cast("long").alias("price_cents"),
+).write.mode("overwrite").parquet(f"{bucket}/raw/parts")
+
+print(f"MADE {spark.read.parquet(f'{bucket}/raw/order_lines').count():,} order lines")
+END_OF_FILE
+cat &gt; ~/pellworth-data/old_report.py &lt;&lt;'END_OF_FILE'
+"""Pellworth's nightly sales report, as somebody left it in 2019: sales per customer, per month."""
+import json
+import sys
+
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+bucket = sys.argv[1]
+spark = (SparkSession.builder.appName("nightly-report")
+         # 2019: "copying small tables filled the memory, so I turned it off"
+         .config("spark.sql.autoBroadcastJoinThreshold", "-1")
+         # 2019: "the new planner is not ready, do not touch"
+         .config("spark.sql.adaptive.enabled", "false")
+         .config("spark.sql.shuffle.partitions", "32")
+         .config("spark.sql.session.timeZone", "UTC")
+         .getOrCreate())
+
+orders = spark.read.parquet(f"{bucket}/raw/order_lines")
+parts = spark.read.parquet(f"{bucket}/raw/parts")
+customers = spark.read.parquet(f"{bucket}/raw/customers")
+
+# Money stays in whole cents, so two correct runs can never differ by a rounding error.
+value = F.expr("quantity * price_cents * (100 - discount_percent) div 100")
+report = (orders.join(parts, "part").join(customers, "customer_id")
+          .withColumn("month", F.date_format("ordered_at", "yyyy-MM"))
+          .groupBy("customer_id", "region", "month")
+          .agg(F.count("*").alias("order_lines"), F.sum(value).alias("value_cents")))
+report.write.mode("overwrite").parquet(f"{bucket}/reports/old")
+
+# The answers, boiled down to a few numbers that session 2 has to match exactly.
+done = spark.read.parquet(f"{bucket}/reports/old")
+row = done.agg(F.count("*"), F.sum("order_lines"), F.sum("value_cents"),
+               F.sum(F.xxhash64("customer_id", "region", "month", "order_lines", "value_cents").cast("decimal(38,0)"))).first()
+answers = {"rows": row[0], "order_lines": row[1], "value_cents": row[2], "fingerprint": str(row[3])}
+print("ANSWERS " + json.dumps(answers))
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Make 50 million rows</span>source ~/pellworth-data/env.sh
+gcloud dataproc jobs submit pyspark ~/pellworth-data/make_data.py \
+  --cluster=old-nightly --region=$REGION -- gs://$BUCKET 50000000</div></div><div class="step"><p><strong>Run the old job.</strong> This is Pellworth's nightly report, untouched. Before you press Enter, write down your guess: how many seconds? <code>tee</code> keeps a copy of everything it prints, and the properties tell Spark to keep its own log in your bucket.</p><div class="prompt-box good"><span class="label">The job from 2019</span>source ~/pellworth-data/env.sh
+gcloud dataproc jobs submit pyspark ~/pellworth-data/old_report.py \
+  --cluster=old-nightly --region=$REGION \
+  --properties=spark.eventLog.enabled=true,spark.eventLog.dir=gs://$BUCKET/logs/old,spark.eventLog.compress=false,spark.eventLog.rolling.enabled=false \
+  -- gs://$BUCKET 2&gt;&amp;1 | tee ~/pellworth-data/old-run.log</div></div><div class="step"><p><strong>Find out where the time went.</strong> This script reads Spark's log and draws one step on the CPUs that ran it. Look for the long row of <code>#</code>, and for the dots around it. Which customer is it?</p><div class="prompt-box good"><span class="label">The timeline reader</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/timeline.py &lt;&lt;'END_OF_FILE'
+"""Read Spark's own log of the old job: where did the time go? Saves the numbers in before.json."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+from statistics import median
+
+LAB = Path.home() / "pellworth-data"
+if "BUCKET" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+MACHINE = 0.13402284 + 4 * 0.01  # dollars an hour in Iowa: e2-standard-4, plus the Spark fee for 4 CPUs
+WIDTH = 56
+
+
+def read_log():
+    """The newest finished log, copied from the bucket."""
+    with tempfile.TemporaryDirectory() as tmp:
+        got = subprocess.run(["gcloud", "storage", "cp", f"gs://{os.environ['BUCKET']}/logs/old/*", tmp],
+                             capture_output=True, text=True)
+        logs = [[json.loads(x) for x in p.read_text().splitlines()]
+                for p in Path(tmp).iterdir() if p.name != "keep.txt" and not p.name.endswith(".inprogress")]
+    logs = [x for x in logs if any(e["Event"] == "SparkListenerApplicationEnd" for e in x)]
+    if got.returncode or not logs:
+        sys.exit("No finished log yet. Run the old job first, and wait until it ends")
+    return max(logs, key=lambda x: x[-1].get("Timestamp", 0))
+
+
+events = read_log()
+start = next(e["Timestamp"] for e in events if e["Event"] == "SparkListenerApplicationStart")
+end = next(e["Timestamp"] for e in events if e["Event"] == "SparkListenerApplicationEnd")
+steps = defaultdict(list)
+for e in events:
+    if e["Event"] == "SparkListenerTaskEnd" and e["Task End Reason"]["Reason"] == "Success":
+        info, m = e["Task Info"], e.get("Task Metrics") or {}
+        read = m.get("Input Metrics", {}).get("Records Read", 0) + m.get("Shuffle Read Metrics", {}).get("Total Records Read", 0)
+        steps[e["Stage ID"]].append((info["Launch Time"], info["Finish Time"], read))
+
+
+def lanes(tasks):
+    """Put the tasks back on the CPUs that ran them: each one goes to the first free lane."""
+    out = []
+    for a, b, n in sorted(tasks):
+        # Spark notes the end of a task a moment late, so a short overlap still means the same CPU.
+        lane = next((x for x in out if x[-1][1] &lt;= a + min(200, (b - a) / 2)), None)
+        if lane is None:
+            out.append(lane := [])
+        lane.append((a, b, n))
+    return out
+
+
+whole = (end - start) / 1000
+print(f"The old job took {whole:.0f} seconds.\n\nIts big steps, in the order they started:")
+print(f"  {'step':&gt;4} {'tasks':&gt;6} {'typical task':&gt;13} {'longest task':&gt;13} {'whole step':&gt;11}")
+rows = {}
+for sid, tasks in sorted(steps.items()):
+    took = [(b - a) / 1000 for a, b, _ in tasks]
+    span = (max(b for _, b, _ in tasks) - min(a for a, _, _ in tasks)) / 1000
+    if span &gt;= whole * 0.03:
+        rows[sid] = {"tasks": len(tasks), "typical": round(median(took), 2), "longest": round(max(took), 2), "span": round(span, 1)}
+        print(f"  {sid:&gt;4} {len(tasks):&gt;6} {median(took):&gt;11.1f} s {max(took):&gt;11.1f} s {span:&gt;9.1f} s")
+
+# The uneven step: among steps with several tasks, the one whose longest task sticks out the most.
+uneven = max((s for s in rows if rows[s]["tasks"] &gt;= 8), key=lambda s: rows[s]["longest"] - rows[s]["typical"], default=None)
+if uneven is None:
+    sys.exit("\nNo step with several tasks was found. Is this the log of the old job?")
+tasks = steps[uneven]
+first, last = min(a for a, _, _ in tasks), max(b for _, b, _ in tasks)
+cpus = lanes(tasks)
+busy = sum(b - a for a, b, _ in tasks) / (len(cpus) * (last - first))
+top = max(tasks, key=lambda t: t[1] - t[0])
+print(f"\nStep {uneven}, drawn on the CPUs that ran it (each letter is one task, a dot is waiting):")
+for i, lane in enumerate(cpus, 1):
+    row = ["."] * WIDTH
+    for k, (a, b, _) in enumerate(lane):
+        lo, hi = (int((t - first) / (last - first) * WIDTH) for t in (a, b))
+        for x in range(lo, max(lo + 1, min(hi, WIDTH))):
+            if x &lt; WIDTH:
+                row[x] = "#" if (a, b) == top[:2] else "ab"[k % 2]
+    print(f"  CPU {i} {''.join(row)}")
+share = top[2] / max(1, sum(n for _, _, n in tasks))
+print(f"\n  # is one task. It read {share:.0%} of this step's rows.")
+print(f"  In this step the CPUs were busy {busy:.0%} of the time, and waiting for the rest.")
+
+answers = None
+try:
+    lines = (LAB / "old-run.log").read_text().splitlines()
+    answers = json.loads(next(x for x in reversed(lines) if x.startswith("ANSWERS "))[8:])
+except (OSError, StopIteration, ValueError):
+    print("\nThe answers are missing: run the old job again with the tee part of the command")
+numbers = {"seconds": round(whole, 1), "started": start, "cpus": len(cpus), "step": rows[uneven], "busy": round(busy, 3),
+           "share": round(share, 3), "run_dollars": round(whole / 3600 * MACHINE, 4),
+           "month_dollars": round(MACHINE * 730, 2), "answers": answers}
+(LAB / "before.json").write_text(json.dumps(numbers, indent=2) + "\n")
+print(f"\nThe machine costs ${MACHINE:.3f} an hour. This run used ${numbers['run_dollars']:.3f} of it.")
+print(f"Left on all month, as it was: ${numbers['month_dollars']:.0f}. Saved in before.json")
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Read the log</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/timeline.py</div></div><div class="step"><p><strong>Turn the machine off.</strong> Nobody did this for years. Your data, the log and the answers stay in the bucket. Wait until the command ends.</p><div class="prompt-box good"><span class="label">Delete the cluster</span>source ~/pellworth-data/env.sh
+gcloud dataproc clusters delete old-nightly --region=$REGION --quiet</div></div><div class="step"><p><strong>Prove it.</strong> This check only reads. It prints no project IDs, billing IDs or addresses, so its output is safe to share. You want <code>8 of 8 ready</code>.</p><div class="prompt-box good"><span class="label">The check</span><span class="long" tabindex="0">cat &gt; ~/pellworth-data/check1.py &lt;&lt;'END_OF_FILE'
+"""Session 1 check. It only reads, and prints no project IDs, billing IDs or addresses."""
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+LAB = Path.home() / "pellworth-data"
+APIS = {"compute.googleapis.com", "dataproc.googleapis.com", "storage.googleapis.com", "bigquery.googleapis.com",
+        "billingbudgets.googleapis.com"}
+LINES = 50_000_000
+if "SPARK_SA" not in os.environ:
+    sys.exit("Run this first: source ~/pellworth-data/env.sh")
+project, region, billing, bucket, spark_sa = (
+    os.environ[k] for k in ("PROJECT_ID", "REGION", "BILLING_ACCOUNT", "BUCKET", "SPARK_SA"))
+passed = 0
+
+
+def gcloud(*args):
+    """The command's output, or None if it failed. A failure must never count as a pass."""
+    r = subprocess.run(["gcloud", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def as_json(*args):
+    out = gcloud(*args, "--format=json")
+    return json.loads(out) if out else None
+
+
+def report(ok, good, bad, fix):
+    global passed
+    passed += bool(ok)
+    print(f"PASS  {good}" if ok else f"TODO  {bad}\n      {fix}")
+
+
+info = as_json("projects", "describe", project) or {}
+paid = gcloud("billing", "projects", "describe", project, "--format=value(billingEnabled)")
+report(info.get("lifecycleState") == "ACTIVE" and paid == "True",
+       "The project is active and billing is linked", "The project or its billing is missing", "Run setup.sh again")
+
+on = set((gcloud("services", "list", "--enabled", f"--project={project}", "--format=value(config.name)") or "").split())
+report(APIS &lt;= on, "The products are on, Spark included", "Still off: " + ", ".join(sorted(APIS - on)), "Run setup.sh again")
+
+status, budgets = 0, []
+try:
+    request = urllib.request.Request(
+        f"https://billingbudgets.googleapis.com/v1/billingAccounts/{billing}/budgets?pageSize=100",
+        headers={"Authorization": f"Bearer {gcloud('auth', 'print-access-token')}", "x-goog-user-project": project})
+    with urllib.request.urlopen(request, timeout=30) as r:
+        status, budgets = r.status, json.load(r).get("budgets", [])
+except urllib.error.HTTPError as e:
+    status = e.code
+except (OSError, ValueError):
+    pass
+mine = ([f"projects/{project}"], [f"projects/{info.get('projectNumber')}"])
+alert = any(b.get("budgetFilter", {}).get("projects") in mine and b.get("thresholdRules")
+            and b["budgetFilter"].get("creditTypesTreatment") == "EXCLUDE_ALL_CREDITS" for b in budgets)
+report(alert, "A budget alert watches this project, before credits",
+       "No budget alert" + ("" if status == 200 else f" (could not read your budgets: {status})"), "Run setup.sh again")
+
+lake = as_json("storage", "buckets", "describe", f"gs://{bucket}") or {}
+report(lake.get("public_access_prevention") == "enforced" and lake.get("uniform_bucket_level_access") is True,
+       "The bucket is private", "The bucket is missing or not locked", "Run setup.sh again")
+
+policy = as_json("projects", "get-iam-policy", project) or {}
+roles = {b["role"] for b in policy.get("bindings", []) if f"serviceAccount:{spark_sa}" in b.get("members", [])}
+report(roles == {"roles/dataproc.worker"}, "Spark has its own identity, with one role",
+       f"Spark's identity has {len(roles)} roles, not 1", "Run setup.sh again" if not roles else "Remove the extra roles")
+
+try:
+    before = json.loads((LAB / "before.json").read_text())
+except (OSError, ValueError):
+    before = {}
+answers = before.get("answers") or {}
+report(answers.get("order_lines") == LINES and answers.get("rows") and answers.get("fingerprint"),
+       "The old job counted all 50,000,000 order lines, and its answers are saved",
+       "The old answers are missing or not complete", "Make the data with 50000000 lines, run the old job, then timeline.py")
+step = before.get("step") or {}
+report(step.get("typical", 0) &gt; 0 and step.get("longest", 0) &gt; 3 * step["typical"],
+       "You found the slow step: one task takes far longer than the others",
+       "No uneven step on file", "Run timeline.py again")
+
+clusters = as_json("dataproc", "clusters", "list", f"--region={region}", f"--project={project}")
+report(clusters == [], "No cluster is running, so nothing is charging you by the hour",
+       "I could not read your clusters" if clusters is None else f"{len(clusters)} cluster is still there: "
+       + ", ".join(c.get("status", {}).get("state", "?") for c in clusters),
+       "Wait a minute and run the check again" if clusters is None else "Delete it, wait until the command ends, and check again")
+
+print(f"\n{passed} of 8 ready")
+if before:
+    print("\nYour old numbers, safe to share:")
+    print(f"  The job took {before['seconds']:.0f} seconds on {before['cpus']} CPUs")
+    print(f"  Slow step: typical task {step['typical']} s, longest {step['longest']} s, with {before['share']:.0%} of the rows")
+    print(f"  CPUs busy in that step: {before['busy']:.0%}")
+    print(f"  Cost: ${before['run_dollars']:.3f} for this run, ${before['month_dollars']:.0f} for a month left on")
+    if answers:
+        print(f"  Answers: {answers['rows']:,} rows, fingerprint ends in {answers['fingerprint'][-6:]}")
+sys.exit(passed != 8)
+END_OF_FILE</span></div><div class="prompt-box good"><span class="label">Check everything</span>source ~/pellworth-data/env.sh
+python3 ~/pellworth-data/check1.py</div></div></div>
+    <div class="callout tip"><p><strong>If something fails.</strong> If the setup stops, read its last lines, fix that one thing and run it again: it skips what is already done. If the cluster is not created, delete it with the command from step 7, wait two minutes and create it again, because a new project needs time before every permission works. If Google mentions a quota, note the number it gives and stop there. If the terminal closes during a job, the job goes on without you; run it again so that <code>tee</code> can save its answers. Before you share anything except the timeline and the check, remove your email, project ID and billing ID.</p></div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 2</h2><span class="tag exercise">15 min</span></div>
+    <ol>
+      <li><strong>Find the two old decisions.</strong> Open <code>old_report.py</code>. Somebody switched off two things in 2019, and left a comment for each. Write down what you would ask that person.
+      <div class="prompt-box good"><span class="label">Read the settings</span>grep -A1 2019 ~/pellworth-data/old_report.py</div></li>
+      <li><strong>Explain it in one sentence.</strong> Look at your timeline again. Tell a manager why a bigger machine will not help, without the words task, shuffle or skew.</li>
+      <li><strong>Check your billing account.</strong> Session 2 needs 12 CPUs, and Google allows a free-trial project only 8. In the <a href="https://console.cloud.google.com/billing">billing console</a>, see whether your account is a paid one.</li>
+      <li><strong>Leave the project.</strong> Without the cluster you pay only for about 1 GB of storage, a few US cents a month.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+    <div class="quiz-q" data-answer="1"><p class="qtext">1 · In one step, 31 tasks take 2 seconds each and one takes 60. You double the CPUs. What happens to that step?</p><button class="qopt" type="button">A · It takes half the time</button><button class="qopt" type="button">B · It takes about the same time</button><button class="qopt" type="button">C · It takes twice as long</button><button class="qopt" type="button">D · Spark splits the long task by itself, always</button><p class="qwhy">The long task runs on one CPU, however many there are. The others finish a little sooner, and then wait. Look at the uneven piece first, and at the number of machines second.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · A vendor's new version of a job is four times faster. What do you check before you say yes?</p><button class="qopt" type="button">A · The vendor's reference customers</button><button class="qopt" type="button">B · Whether it uses a newer Spark</button><button class="qopt" type="button">C · The price of the new machine</button><button class="qopt" type="button">D · Whether it gives the same answers as the old one</button><p class="qwhy">A fast job with different totals is a new problem. Without saved answers from the old job, nobody can tell which one is right.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · A 4-CPU cluster works for 5 minutes a night and is never deleted. What do you pay for?</p><button class="qopt" type="button">A · Every hour it exists, busy or not</button><button class="qopt" type="button">B · The 5 minutes of work</button><button class="qopt" type="button">C · Only the storage</button><button class="qopt" type="button">D · Only the hours when somebody is signed in</button><p class="qwhy">A cluster is billed for as long as it exists. That is why tonight's cluster has a time limit, and why session 2 begins with turning the machine off.</p></div>
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+    <div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">What Managed Service for Apache Spark is</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/overview">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Clusters with one machine</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/configuring-clusters/single-node-clusters">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Clusters that delete themselves</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/configuring-clusters/scheduled-deletion">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">The identity a cluster runs as</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/concepts/configuring-clusters/service-accounts">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Sending a job to a cluster</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/guides/submit-job">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Tuning Spark jobs</span><span class="note"><a href="https://docs.cloud.google.com/managed-spark/docs/support/spark-job-tuning">Google docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">How Spark shares out work</span><span class="note"><a href="https://spark.apache.org/docs/3.5.3/cluster-overview.html">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spark's own log</span><span class="note"><a href="https://spark.apache.org/docs/3.5.3/monitoring.html">Spark docs</a>, read 25 December 2026</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Pellworth Parts</span><span class="note">Constructed example; the company, its customers and all 50 million rows are invented</span></div></div>
+    <p>Helps with the Professional Data Engineer exam: section 1.4 on planning migrations, 2.2 on Spark, and 5.1 on clusters that stay on or live for one job. For inventory, cutover and rollback, see <a href="https://phoebefu6.github.io/learn-ship-platform-migration-with-phoebe/">Data Platform Migration</a>.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2"><div class="cheat-item"><b>Task</b><span>One piece of work, on one CPU.</span></div><div class="cheat-item"><b>Stage</b><span>Tasks that can run side by side. The timeline calls it a step.</span></div><div class="cheat-item"><b>Shuffle</b><span>Moving rows so that equal keys meet. Often the slow part.</span></div><div class="cheat-item"><b>Skew</b><span>One key has far more rows, so one task runs far longer.</span></div><div class="cheat-item"><b>Before</b><span>Seconds, cost and answers. Save them first.</span></div><div class="cheat-item"><b>Every new terminal</b><span>source ~/pellworth-data/env.sh</span></div></div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You know what the old job takes, costs and answers. In session 2 you remove the two old decisions, run the job without any machine of your own, and find out whether the answers still match.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-google-data-cloud-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/slow-worker.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
